@@ -1227,3 +1227,21 @@ tr.current td { background: var(--gold-bg); color: var(--text); }
   .viz-hint { margin-left: 0; width: 100%; }
   .vz-wire { min-height: 200px; }
 }
+
+/* tugas praktik: kartu di halaman bab + contoh kode tersembunyi */
+.task-card { display: flex; align-items: flex-start; gap: .9rem; margin: 1rem 0 1.3rem; padding: 1rem 1.1rem; border-radius: var(--r); border: 1px solid color-mix(in srgb, var(--blue) 35%, transparent); background: linear-gradient(135deg, var(--blue-bg), var(--bg-soft)); color: var(--text); text-decoration: none; transition: border-color .15s, transform .15s; }
+.task-card:hover { border-color: var(--blue); transform: translateY(-1px); }
+.task-ico { flex-shrink: 0; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: var(--r-sm); background: var(--blue); color: #fff; }
+.task-ico svg { width: 1.2rem; height: 1.2rem; }
+.task-body { display: flex; flex-direction: column; gap: .25rem; min-width: 0; flex: 1; }
+.task-code { font: 700 .66rem var(--font); text-transform: uppercase; letter-spacing: .07em; color: var(--blue-text); }
+.task-body b { font-size: 1.05rem; }
+.task-desc { color: var(--text-2); font-size: .9rem; }
+.task-tags { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .3rem; }
+.task-go { flex-shrink: 0; align-self: center; display: inline-flex; align-items: center; gap: .3rem; font-weight: 600; font-size: .88rem; color: var(--blue-text); white-space: nowrap; }
+.task-go svg { width: 1rem; height: 1rem; }
+@media (max-width: 640px) { .task-card { flex-wrap: wrap; } .task-go { align-self: flex-start; margin-left: 3.3rem; } }
+details.toggle-block.peek { margin: .4rem 0 1rem; border: 1px dashed var(--border-2); }
+details.toggle-block.peek summary { align-items: center; color: var(--text-2); font-size: .9rem; }
+details.toggle-block.peek summary svg { width: 1rem; height: 1rem; }
+details.toggle-block.peek .tg-body { padding: 0 .6rem .4rem; }

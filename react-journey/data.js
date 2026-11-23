@@ -500,16 +500,9 @@ function increase() {
         ] },
       ],
       practice: {
-        intro: "Buat **Student Voting App**. Fitur:",
-        items: ["Dua kandidat.", "Tombol vote untuk setiap kandidat.", "Total vote.", "Reset vote.", "Menampilkan kandidat dengan vote tertinggi."],
-        ordered: true,
+        intro: "Saatnya praktik! Kerjakan tugas **TP6 — Student Voting App**: aplikasi voting dua kandidat yang memakai semua konsep bab ini (`useState`, `onClick`, update berdasarkan nilai sebelumnya) ditambah komponen `StudentProfile` dari bab sebelumnya. Kisi-kisi fitur, tantangan, dan langkah pengerjaannya ada di halaman tugas.",
       },
-      challengeIntro: "Tambahkan aturan:",
-      challenge: [
-        "Nilai vote tidak boleh negatif.",
-        "Berikan indikator ketika skor sama.",
-        "Gunakan dua atau lebih komponen.",
-      ],
+      task: "TP6",
       assess: [
         "Saya dapat menjelaskan state.",
         "Saya dapat menggunakan `useState`.",
@@ -1481,5 +1474,345 @@ setTasks(tasks);`,
     ["palette", "Tailwind CSS Documentation", "https://tailwindcss.com/docs/installation/using-vite"],
     ["code", "JavaScript MDN", "https://developer.mozilla.org/en-US/docs/Web/JavaScript"],
     ["git-branch", "GitHub Documentation", "https://docs.github.com/"],
+  ],
+
+  /* Tugas praktik (TP): halaman sendiri di #/tugas/..., dikenalkan dari bab terkait.
+     Sumber: challenges/*.md. Blok { peek } = contoh kode yang tersembunyi sampai dibuka. */
+  tasks: [
+    {
+      code: "TP6", chapter: 4, icon: "vote",
+      route: "tugas/tp6-student-voting",
+      title: "Student Voting App",
+      lead: "Aplikasi voting dua kandidat yang memakai ulang komponen `StudentProfile`. Latihan utama untuk `useState`, event, dan lifting state up.",
+      intro: "Buat aplikasi voting dua kandidat di project `react-journey-app`. Kandidat diambil dari data siswa yang sudah ada, lalu ditampilkan memakai komponen `StudentProfile` dari bab sebelumnya.",
+      output: "react-journey-app",
+      features: ["2 kandidat", "Vote & Undo", "Total vote", "Reset", "Pemenang / seri", "Progress bar"],
+      blocks: [
+        { h: "Gambaran Tugas" },
+        { p: "Tugas ini melanjutkan project `react-journey-app`. Kamu membuat aplikasi voting dua kandidat dengan memakai komponen `StudentProfile` yang sudah dibuat di bab sebelumnya." },
+        { tip: "Kerjakan langkah demi langkah. Di setiap langkah, coba tulis kodenya sendiri dulu. Buka **Intip contoh kode** hanya untuk mencocokkan hasil atau saat benar-benar buntu.", kind: "key" },
+
+        { h: "Kisi-kisi Tugas" },
+        { p: "**Fitur wajib** (harus ada semua):" },
+        { olist: [
+          "Dua kandidat, diambil dari data siswa yang sudah ada.",
+          "Tombol vote untuk setiap kandidat.",
+          "Total vote.",
+          "Reset vote.",
+          "Menampilkan kandidat dengan vote tertinggi.",
+        ] },
+        { p: "**Tantangan** (nilai tambah):" },
+        { olist: [
+          "Vote tidak boleh negatif.",
+          "Indikator ketika skor sama (seri).",
+          "Memakai dua komponen atau lebih.",
+          "**Tambahan:** progress bar perbandingan vote.",
+        ] },
+        { p: "Konsep yang harus terlihat di kodemu:" },
+        { table: { head: ["Konsep", "Dipakai untuk"], rows: [
+          ["`useState`", "Menyimpan jumlah vote tiap kandidat."],
+          ["Event `onClick`", "Menjalankan vote, undo, dan reset."],
+          ["Updater `prev => ...`", "Memperbarui state berdasarkan nilai sebelumnya."],
+          ["Spread `...`", "Membuat object state baru tanpa mengubah yang lama."],
+          ["Props", "Mengirim data dan function dari induk ke anak."],
+          ["Lifting state up", "Menyimpan state di satu komponen induk."],
+          ["Derived state", "Menghitung total dan pemenang tanpa state tambahan."],
+          ["Conditional rendering", "Menampilkan pesan \"Seri\" atau \"Tertinggi\"."],
+        ] } },
+
+        { h: "Struktur Komponen" },
+        { code: `App
+└── StudentVoting        ← memegang state \`votes\`
+    ├── CandidateCard    ← memakai StudentProfile + tombol Vote/Undo (x2)
+    │   └── StudentProfile (sudah ada)
+    ├── VoteBar          ← progress bar perbandingan
+    └── VoteSummary      ← total, pemenang/seri, tombol Reset`, lang: "plaintext", title: "Component Tree" },
+        { p: "State hanya ada di `StudentVoting`. Komponen anak hanya menerima props. Pola ini disebut **lifting state up**." },
+        { p: "Data kandidat berasal dari `src/data/studentData.js`. Pakai dua siswa pertama (Ahmad dan Zaid) sebagai kandidat." },
+
+        { h: "Langkah 1 — Rencanakan bentuk state" },
+        { p: "Sebelum menulis komponen, tentukan bentuk data vote. Simpan vote sebagai object dengan `id` siswa sebagai key:" },
+        { code: `{ 1: 0, 2: 0 }   // { idAhmad: jumlahVote, idZaid: jumlahVote }`, lang: "javascript", title: "Bentuk state votes" },
+        { list: [
+          "Object memudahkan update dan tidak bergantung pada urutan array.",
+          "Nilai turunan seperti total dan pemenang **tidak disimpan di state**. Hitung ulang dari `votes` setiap render, supaya selalu sinkron.",
+        ] },
+
+        { h: "Langkah 2 — Buat CandidateCard" },
+        { p: "Buat file `src/components/CandidateCard.jsx`. Komponen ini menampilkan satu kandidat: pakai ulang `StudentProfile`, lalu tambahkan jumlah vote, tombol **Vote**, dan tombol **Undo**." },
+        { list: [
+          "Props: `student`, `votes`, `isLeading`, `onVote`, `onUnvote`.",
+          "Kirim `id` lewat arrow function: `onClick={() => onVote(student.id)}`. Jangan tulis `onClick={onVote(student.id)}`, karena function langsung jalan saat render.",
+          "Nonaktifkan tombol Undo saat vote masih 0: `disabled={votes === 0}`.",
+          "Komponen ini tidak punya state. Semua data datang lewat props.",
+        ] },
+        { peek: "Intip contoh kode CandidateCard.jsx", code: `import StudentProfile from "./StudentProfile";
+
+function CandidateCard({ student, votes, isLeading, onVote, onUnvote }) {
+  return (
+    <div className={\`candidate \${isLeading ? "candidate-leading" : ""}\`}>
+      <StudentProfile
+        name={student.name}
+        grade={student.grade}
+        role={student.role}
+        skills={student.skills}
+        avatar={student.avatar}
+        isActive={student.isActive}
+      />
+      <p className="vote-count">{votes} vote</p>
+      <div className="vote-actions">
+        <button onClick={() => onVote(student.id)}>👍 Vote</button>
+        {/* challenge: tidak boleh negatif */}
+        <button onClick={() => onUnvote(student.id)} disabled={votes === 0}>
+          − Undo
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default CandidateCard;`, title: "src/components/CandidateCard.jsx" },
+
+        { h: "Langkah 3 — Buat VoteBar" },
+        { p: "Buat file `src/components/VoteBar.jsx`. Isinya progress bar dua warna: lebar bagian biru = persentase vote kandidat pertama, bagian kuning mengisi sisanya." },
+        { list: [
+          "Props: `votesA` dan `votesB`.",
+          "Jika `total === 0`, pembagian `0 / 0` menghasilkan `NaN`. Tangani kasus ini lebih dulu dengan nilai 50 (bar terbagi rata).",
+          "`style={{ width: ... }}` memakai dua kurung kurawal: luar untuk JSX, dalam untuk object JavaScript.",
+          "Tambahkan `role=\"progressbar\"` dan atribut `aria-*` untuk pembaca layar.",
+        ] },
+        { peek: "Intip contoh kode VoteBar.jsx", code: `function VoteBar({ votesA, votesB }) {
+  const total = votesA + votesB;
+  // belum ada vote: bar terbagi rata 50/50
+  const percentA = total === 0 ? 50 : (votesA / total) * 100;
+
+  return (
+    <div
+      className="vote-bar"
+      role="progressbar"
+      aria-valuenow={Math.round(percentA)}
+      aria-valuemin={0}
+      aria-valuemax={100}
+    >
+      <div className="vote-bar-a" style={{ width: \`\${percentA}%\` }} />
+      <div className="vote-bar-b" />
+    </div>
+  );
+}
+
+export default VoteBar;`, title: "src/components/VoteBar.jsx" },
+
+        { h: "Langkah 4 — Buat VoteSummary" },
+        { p: "Buat file `src/components/VoteSummary.jsx`. Tampilkan total vote, status pemenang atau seri, dan tombol **Reset**." },
+        { list: [
+          "Props: `total`, `leaders` (array kandidat dengan skor tertinggi), dan `onReset`.",
+          "Jika `leaders` berisi lebih dari satu kandidat, berarti seri.",
+          "Urutan pengecekan penting: cek `total === 0` dulu. Pada 0 vote, semua kandidat \"seri\" di skor 0.",
+          "Nonaktifkan tombol Reset saat belum ada vote.",
+        ] },
+        { peek: "Intip contoh kode VoteSummary.jsx", code: `function VoteSummary({ total, leaders, onReset }) {
+  let message;
+  if (total === 0) {
+    message = "Belum ada vote.";
+  } else if (leaders.length > 1) {
+    message = \`🤝 Seri! \${leaders.map((s) => s.name).join(" & ")}\`;
+  } else {
+    message = \`🏆 Tertinggi: \${leaders[0].name}\`;
+  }
+
+  return (
+    <div className="vote-summary">
+      <p>Total vote: <strong>{total}</strong></p>
+      <p>{message}</p>
+      <button onClick={onReset} disabled={total === 0}>Reset</button>
+    </div>
+  );
+}
+
+export default VoteSummary;`, title: "src/components/VoteSummary.jsx" },
+
+        { h: "Langkah 5 — Buat StudentVoting" },
+        { p: "Buat file `src/components/StudentVoting.jsx`. Ini komponen utama: pemilik state `votes` dan semua logika vote." },
+        { list: [
+          "Ambil dua kandidat pertama: `students.slice(0, 2)`. Buat data ini **di luar** function komponen, karena nilainya tidak berubah.",
+          "Buat nilai awal dengan `Object.fromEntries`, hasilnya `{ 1: 0, 2: 0 }`.",
+          "Update memakai updater dan spread: `setVotes((prev) => ({ ...prev, [id]: prev[id] + 1 }))`. Jangan tulis `prev[id] += 1`.",
+          "Undo tidak boleh negatif: `Math.max(0, prev[id] - 1)`.",
+          "Hitung `total`, `topScore`, dan `leaders` langsung di body komponen. Tidak perlu `useState` tambahan.",
+          "Beri highlight (`isLeading`) hanya jika sudah ada vote **dan** hanya ada satu pemimpin.",
+        ] },
+        { peek: "Intip contoh kode StudentVoting.jsx", code: `import { useState } from "react";
+import { students } from "../data/studentData";
+import CandidateCard from "./CandidateCard";
+import VoteBar from "./VoteBar";
+import VoteSummary from "./VoteSummary";
+
+// dua kandidat pertama dari data yang sudah ada
+const candidates = students.slice(0, 2);
+const initialVotes = Object.fromEntries(candidates.map((s) => [s.id, 0]));
+
+function StudentVoting() {
+  const [votes, setVotes] = useState(initialVotes);
+
+  function handleVote(id) {
+    setVotes((prev) => ({ ...prev, [id]: prev[id] + 1 }));
+  }
+
+  function handleUnvote(id) {
+    setVotes((prev) => ({ ...prev, [id]: Math.max(0, prev[id] - 1) }));
+  }
+
+  function handleReset() {
+    setVotes(initialVotes);
+  }
+
+  const total = Object.values(votes).reduce((sum, n) => sum + n, 0);
+  const topScore = Math.max(...Object.values(votes));
+  const leaders = candidates.filter((s) => votes[s.id] === topScore);
+  const hasLeader = total > 0;
+
+  return (
+    <div className="voting">
+      <h2>🗳️ Student Voting</h2>
+      <div className="voting-candidates">
+        {candidates.map((student) => (
+          <CandidateCard
+            key={student.id}
+            student={student}
+            votes={votes[student.id]}
+            isLeading={hasLeader && leaders.length === 1 && leaders[0].id === student.id}
+            onVote={handleVote}
+            onUnvote={handleUnvote}
+          />
+        ))}
+      </div>
+      <VoteBar votesA={votes[candidates[0].id]} votesB={votes[candidates[1].id]} />
+      <VoteSummary total={total} leaders={leaders} onReset={handleReset} />
+    </div>
+  );
+}
+
+export default StudentVoting;`, title: "src/components/StudentVoting.jsx" },
+        { analogy: "`[id]` dalam kurung siku disebut *computed key*: isi variabel `id` dipakai sebagai nama properti. Jadi `{ ...prev, [id]: 5 }` dengan `id = 2` menghasilkan `{ 1: ..., 2: 5 }`.", title: "Kunci yang namanya diambil dari variabel", icon: "🔑" },
+
+        { h: "Langkah 6 — Pasang di App.jsx" },
+        { p: "Import `StudentVoting`, lalu render `<StudentVoting />` tepat di bawah `<StudentList />`." },
+        { peek: "Intip contoh kode App.jsx", code: `import heroImg from "./assets/hero.png";
+import viteLogo from "./assets/vite.svg";
+import hsiLogo from "./assets/hsi-logo.jpg";
+import StudentList from "./components/StudentList";
+import StudentVoting from "./components/StudentVoting";
+import "./App.css";
+
+function App() {
+  return (
+    <>
+      <section id="center">
+        <div className="hero">
+          <img src={heroImg} className="base" width="170" height="179" alt="" />
+          <img src={hsiLogo} className="framework" alt="HSI BS logo" />
+          <img src={viteLogo} className="vite" alt="Vite logo" />
+        </div>
+        <div>
+          <h1>Assalamu'alaikum! 👋</h1>
+          <h2>Welcome to HSI-BS React Class</h2>
+          <p>My first React application.</p>
+        </div>
+
+        {/* call StudentList component */}
+        <StudentList />
+        <StudentVoting />
+      </section>
+
+      <div className="ticks"></div>
+      <section id="spacer"></section>
+    </>
+  );
+}
+
+export default App;`, title: "src/App.jsx" },
+
+        { h: "Langkah 7 — Styling" },
+        { p: "Tambahkan CSS di akhir `src/App.css`. Warna biru `#3b63e8` dan kuning `#e8b84b` mengikuti contoh di handbook. Boleh kamu ubah sesuai selera, asal fitur tetap jelas terlihat." },
+        { list: [
+          "`.candidate-leading` memberi border emas pada kandidat yang memimpin.",
+          "`.vote-actions button:first-child` menjadikan tombol Vote sebagai tombol primary.",
+          "`:hover:not(:disabled)` mencegah efek hover pada tombol yang tidak aktif.",
+          "`.vote-bar` memakai `overflow: hidden` agar ujung bar ikut membulat, dan `transition: width` agar bar bergerak halus.",
+        ] },
+        { peek: "Intip contoh CSS", code: `/* StudentVoting */
+.voting { width: 100%; }
+.voting-candidates { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; }
+.candidate { text-align: center; padding: 8px; border-radius: 16px; border: 2px solid transparent; }
+.candidate-leading { border-color: gold; }
+.vote-count { font-size: 1.5rem; font-weight: 700; margin: 12px 0 8px; }
+.vote-actions { display: flex; gap: 8px; justify-content: center; }
+
+/* tombol: dasar (outline) */
+.vote-actions button, .vote-summary button {
+  font: inherit; font-weight: 600; font-size: 0.9rem;
+  padding: 8px 18px; border-radius: 8px; cursor: pointer;
+  color: #374151; background: #fff; border: 1px solid #e5e7eb;
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.1s;
+}
+.vote-actions button:hover:not(:disabled), .vote-summary button:hover:not(:disabled) {
+  background: #f3f4f6; border-color: #d1d5db;
+}
+.vote-actions button:active:not(:disabled), .vote-summary button:active:not(:disabled) { transform: translateY(1px); }
+.vote-actions button:focus-visible, .vote-summary button:focus-visible { outline: 2px solid #3b63e8; outline-offset: 2px; }
+
+/* tombol Vote = primary */
+.vote-actions button:first-child { color: #fff; background: #3b63e8; border-color: #3b63e8; }
+.vote-actions button:first-child:hover:not(:disabled) { background: #2f52cc; border-color: #2f52cc; }
+
+/* tombol disabled */
+.vote-actions button:disabled, .vote-summary button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.vote-summary { text-align: center; margin-top: 20px; }
+
+/* VoteBar */
+.vote-bar { display: flex; height: 12px; width: 100%; max-width: 680px; margin: 20px auto 0; border-radius: 999px; overflow: hidden; background: #e8b84b; }
+.vote-bar-a { background: #3b63e8; transition: width 0.4s ease; }
+.vote-bar-b { flex: 1; background: #e8b84b; }`, lang: "css", title: "src/App.css" },
+
+        { h: "Langkah 8 — Jalankan dan Uji" },
+        { code: `npm run dev`, lang: "bash" },
+        { p: "Uji satu per satu, lalu centang yang sudah berhasil:" },
+        { checklist: [
+          "Klik **Vote** pada Ahmad: angka naik, bar biru memanjang, total bertambah.",
+          "Klik **Vote** pada Zaid sampai sama dengan Ahmad: muncul pesan \"Seri!\", tidak ada kartu ber-border emas.",
+          "Klik **Undo** sampai 0: tombol Undo nonaktif, angka tidak pernah negatif.",
+          "Klik **Reset**: semua kembali ke 0, bar kembali 50/50, tombol Reset nonaktif.",
+          "Kandidat dengan vote terbanyak mendapat border emas dan namanya muncul di \"Tertinggi\".",
+        ], key: "tp6-test" },
+
+        { h: "Kesalahan Umum" },
+        { table: { head: ["Kesalahan", "Akibat", "Perbaikan"], rows: [
+          ["`onClick={onVote(student.id)}`", "Function langsung jalan saat render, bisa infinite loop.", "`onClick={() => onVote(student.id)}`"],
+          ["`prev[id] += 1; return prev;`", "Object lama diubah, React tidak merender ulang.", "`{ ...prev, [id]: prev[id] + 1 }`"],
+          ["`setVotes({ ...votes, ... })` berulang", "Klik beruntun bisa memakai nilai lama.", "Pakai updater: `setVotes((prev) => ...)`"],
+          ["Menyimpan `total` di `useState`", "Total bisa tidak sinkron dengan `votes`.", "Hitung langsung dari `votes` setiap render."],
+          ["`(votesA / total) * 100` tanpa cek", "`0 / 0` menghasilkan `NaN`, bar rusak.", "Cek `total === 0` lebih dulu."],
+          ["Cek seri sebelum cek `total === 0`", "Saat belum ada vote, muncul pesan \"Seri\".", "Cek `total === 0` paling awal."],
+          ["`style=\"width: 50%\"`", "Error: `style` di JSX harus object.", "`style={{ width: \"50%\" }}`"],
+        ] } },
+
+        { h: "Ide Pengembangan" },
+        { p: "Sudah selesai semua? Coba salah satu ide ini:" },
+        { list: [
+          "Ubah menjadi tiga kandidat atau lebih. `VoteBar` perlu diubah menjadi bar multi-segmen.",
+          "Simpan vote di `localStorage` agar tidak hilang saat halaman di-refresh (materi berikutnya: `useEffect`).",
+          "Tampilkan persentase di samping setiap kandidat.",
+          "Pilih kandidat dari daftar siswa lewat dropdown.",
+        ] },
+
+        { recap: [
+          "State disimpan di satu komponen (`StudentVoting`) dan dibagikan lewat props.",
+          "Update state memakai bentuk `prev => ...` dan tidak pernah mengubah state langsung.",
+          "Nilai yang bisa dihitung dari state (total, pemenang, persentase) tidak perlu disimpan sebagai state.",
+          "Komponen yang sudah ada (`StudentProfile`) dipakai ulang tanpa diubah.",
+        ] },
+      ],
+    },
   ],
 };

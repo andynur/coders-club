@@ -6,6 +6,7 @@
   "use strict";
   const D = HANDBOOK;
   const CH = D.chapters;
+  const TASKS = D.tasks || [];
 
   /* ---------- helpers ---------- */
   const $ = (s, r = document) => r.querySelector(s);
@@ -235,6 +236,7 @@
       if (b.rule) return `<div class="rule">${fmt(b.rule)}</div>`;
       if (b.list) return `<ul class="${b.cols ? "cols" : ""}">${b.list.map((x) => `<li>${fmt(x)}</li>`).join("")}</ul>`;
       if (b.olist) return `<ol>${b.olist.map((x) => `<li>${fmt(x)}</li>`).join("")}</ol>`;
+      if (b.peek) return `<details class="toggle-block peek"><summary><i data-lucide="eye"></i> ${fmt(b.peek)}</summary><div class="tg-body">${codeBlock(b.code, b.lang, b.title)}</div></details>`;
       if (b.code !== undefined) return codeBlock(b.code, b.lang, b.title, b.bad, b.run);
       if (b.compare) return `<div class="compare">${b.compare.map((c) => `<div><span class="compare-label">${esc(c.label)}</span>${codeBlock(c.code, c.lang, c.label, false, c.run)}</div>`).join("")}</div>`;
       if (b.tip) {
@@ -449,8 +451,12 @@
     if (pr.items) practice += pr.ordered ? `<ol>${pr.items.map((x) => `<li>${fmt(x)}</li>`).join("")}</ol>` : `<ul>${pr.items.map((x) => `<li>${fmt(x)}</li>`).join("")}</ul>`;
     if (pr.code) practice += codeBlock(pr.code, "javascript", pr.codeTitle, false, pr.run);
 
+    const task = c.task && TASKS.find((t) => t.code === c.task);
+    if (task) practice += taskCard(task);
+
     let challenge = c.challengeIntro ? `<p>${fmt(c.challengeIntro)}</p>` : "";
-    if (c.flipChallenge) {
+    if (!c.challenge && !c.flipChallenge) challenge = "";
+    else if (c.flipChallenge) {
       challenge += c.flipChallenge.map(([q, a]) => `<details class="toggle-block"><summary>${fmt(q)}</summary><div class="tg-body">${fmt(a)}</div></details>`).join("");
     } else {
       const tag = c.challengeUnordered ? "ul" : "ol";
@@ -477,12 +483,12 @@
       <div id="demoHost"></div>
       ${h2("Hands-On Practice", "hands-on-practice")}
       ${practice}
-      ${h2(c.flipChallenge ? "Final Challenge" : "Student Challenge", "student-challenge")}
-      ${challenge}
+      ${challenge ? `${h2(c.flipChallenge ? "Final Challenge" : "Student Challenge", "student-challenge")}
+      ${challenge}` : ""}
       ${h2("Self-Assessment", "self-assessment")}
       <p class="muted small">Jujur sama diri sendiri: centang yang benar-benar sudah kamu pahami, bukan yang sekadar pernah kamu baca.</p>
       <ul class="checklist" data-assess="${c.num}">${c.assess.map((x, i) => checkItem(fmt(x), savedA[i])).join("")}</ul>
-      ${c.milestone ? `<div class="deliv milestone">🏅 ${esc(c.milestone)}</div>` : `<div class="deliv">📦 Deliverable: ${output}</div>`}
+      ${c.milestone ? `<div class="deliv milestone">🏅 ${esc(c.milestone)}</div>` : `<div class="deliv">📦 Deliverable: ${task ? `<a href="#/${task.route}">${esc(task.code)} — ${esc(task.title)}</a>` : output}</div>`}
       ${hasQuiz(c.num) ? `${h2("Kuis Pemahaman", "kuis-pemahaman")}
       <p>Jawab ${QZ[c.num].length} soal pilihan ganda berikut. Kamu perlu minimal <strong>${QZ_PASS} jawaban benar</strong> untuk membuka tombol <em>Tandai selesai</em>. Urutan soal dan pilihan diacak setiap percobaan.</p>
       <div class="cquiz" id="cquiz"></div>` : ""}
@@ -578,6 +584,28 @@
     });
 
     if ((quizState(n) || {}).passed) summary(); else attempt();
+  }
+
+  /* ---------- tugas praktik ---------- */
+  const taskCard = (t) => `<a class="task-card" href="#/${t.route}">
+      <span class="task-ico" aria-hidden="true"><i data-lucide="${t.icon}"></i></span>
+      <span class="task-body"><span class="task-code">Tugas Praktik · ${esc(t.code)}</span><b>${esc(t.title)}</b>
+        <span class="task-desc">${fmt(t.intro)}</span>
+        <span class="task-tags">${t.features.map((f) => `<span class="tag">${esc(f)}</span>`).join("")}</span></span>
+      <span class="task-go">Buka tugas <i data-lucide="arrow-right"></i></span></a>`;
+
+  function pageTask(t) {
+    const c = CH.find((x) => x.num === t.chapter);
+    const html = `
+      ${pageHead({ crumb: crumbs(["Beranda", ""], [`Bab ${pad(c.num)}`, chRoute(c)], [t.code]), icon: t.icon, gold: true, title: `${t.code} — ${t.title}`, lead: fmt(t.lead) })}
+      <div class="props">
+        <div class="prop"><span class="prop-k"><i data-lucide="book-open"></i> Bab</span><span class="prop-v"><a href="#/${chRoute(c)}">Bab ${pad(c.num)} — ${esc(c.short)}</a></span></div>
+        <div class="prop"><span class="prop-k"><i data-lucide="package"></i> Project</span><span class="prop-v"><code>${esc(t.output)}</code></span></div>
+      </div>
+      ${callout("🎯", "blue", `<p>${fmt(t.intro)}</p>`, "Tujuan Tugas")}
+      ${renderBlocks(t.blocks)}
+      <div class="deliv"><i data-lucide="arrow-left"></i> Selesai? Kembali ke <a href="#/${chRoute(c)}">Bab ${pad(c.num)}</a> untuk self-assessment dan kuis.</div>`;
+    return { html };
   }
 
   function finishCard(c) {
@@ -921,7 +949,10 @@
   const ROUTES = [
     { id: "", title: "Beranda", icon: "house", group: "Mulai", render: pageHome },
     { id: "mulai", title: "Getting Started", icon: "flag", group: "Mulai", render: pageStart },
-    ...CH.map((c) => ({ id: chRoute(c), title: c.title, short: c.short, chapter: c, icon: c.icon, group: phaseOf(c).name, render: () => pageChapter(c) })),
+    ...CH.flatMap((c) => [
+      { id: chRoute(c), title: c.title, short: c.short, chapter: c, icon: c.icon, group: phaseOf(c).name, render: () => pageChapter(c) },
+      ...TASKS.filter((t) => t.chapter === c.num).map((t) => ({ id: t.route, title: `${t.code} — ${t.title}`, short: `${t.code} · ${t.title}`, icon: t.icon, group: phaseOf(c).name, render: () => pageTask(t) })),
+    ]),
     { id: "referensi", title: "Quick Reference", icon: "book-marked", group: "Referensi", render: pageRef },
     { id: "kesalahan", title: "Common Mistakes", icon: "triangle-alert", group: "Referensi", render: pageMistakes },
     { id: "ai", title: "AI Learning Policy", icon: "bot", group: "Referensi", render: pageAI },
@@ -1074,9 +1105,16 @@
         if (b.h) { cur = { route: chRoute(c), title: plain(b.h), sub: `Bab ${pad(c.num)} · ${c.short}`, icon: "hash", target: slug(b.h), text: "" }; INDEX.push(cur); }
         else if (cur) cur.text += " " + plain(b.p || b.tip || b.analogy || (b.list || b.olist || b.recap || []).join(" ") || b.code || "");
       });
-      ["coba-langsung|Coba Langsung (demo)", "hands-on-practice|Hands-On Practice", "student-challenge|Challenge", "self-assessment|Self-Assessment"].forEach((s) => {
+      ["coba-langsung|Coba Langsung (demo)", "hands-on-practice|Hands-On Practice", "student-challenge|Challenge", "self-assessment|Self-Assessment"].filter((s) => c.challenge || c.flipChallenge || !s.startsWith("student-")).forEach((s) => {
         const [t, n] = s.split("|");
         INDEX.push({ route: chRoute(c), title: `${n} — ${c.short}`, sub: `Bab ${pad(c.num)}`, icon: "hash", target: t, text: plain((c.practice.items || []).join(" ") + " " + (c.challenge || []).join(" ")) });
+      });
+    });
+    TASKS.forEach((t) => {
+      let cur = null;
+      t.blocks.forEach((b) => {
+        if (b.h) { cur = { route: t.route, title: plain(b.h), sub: `${t.code} · ${t.title}`, icon: "hash", target: slug(b.h), text: "" }; INDEX.push(cur); }
+        else if (cur) cur.text += " " + plain(b.p || b.tip || b.analogy || (b.list || b.olist || b.recap || b.checklist || []).join(" ") || b.code || "");
       });
     });
     D.quickRef.forEach(([ic, c, p]) => INDEX.push({ route: "referensi", title: c, sub: "Quick Reference · " + p, icon: ic, text: p }));
