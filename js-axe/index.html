@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JS-AXE — Latihan Ujian Akhir Modern Front End Developer</title>
+  <meta name="description" content="JS-AXE (JavaScript Assignment eXercise): latihan ujian akhir Modern Front End Developer untuk siswa SMA. 30 soal pilihan ganda Git & GitHub, JavaScript Dasar, dan React JS Dasar dalam 45 menit, lengkap dengan pembahasan." />
+  <meta name="keywords" content="latihan ujian javascript, soal react js, soal git github, pilihan ganda front end developer, HSI Boarding School" />
+  <meta name="author" content="HSI Boarding School Purworejo" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#F7DF1E" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:title" content="JS-AXE — Latihan Ujian Akhir Modern Front End Developer" />
+  <meta property="og:description" content="30 soal acak Git, JavaScript, dan React. 45 menit. Lengkap dengan pembahasan dan referensi belajar berbahasa Indonesia." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css?v=16" />
+  <script>
+    var t = "light";
+    try { t = localStorage.getItem("jsaxe-theme") || "light"; } catch (e) {}
+    document.documentElement.setAttribute("data-theme", t);
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a href="./" class="brand" aria-label="JS-AXE beranda">
+      <span class="brand-logo" id="brandLogo"></span>
+      <span class="brand-name">JS-AXE <em>JavaScript Assignment eXercise</em></span>
+    </a>
+    <div class="top-actions">
+      <div class="timer" id="timer" hidden aria-live="off" title="Sisa waktu">
+        <span id="timerIcon"></span><b id="timerText">45:00</b>
+      </div>
+      <button class="btn btn-primary top-retry" id="topRetryBtn" hidden aria-label="Latihan lagi, soal diacak ulang" title="Latihan lagi (soal diacak ulang)"><i data-lucide="rotate-ccw"></i><span>Latihan Lagi</span></button>
+      <button class="icon-btn" id="themeToggle" aria-label="Ganti tema"><i data-lucide="moon"></i></button>
+    </div>
+    <div class="top-progress" id="topProgress" role="progressbar" aria-label="Soal terjawab" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" title="Soal terjawab" hidden><i id="topProgressBar"></i></div>
+  </header>
+
+  <main id="app">
+    <!-- ===== Layar 1: Mulai ===== -->
+    <section class="screen" id="screenStart" hidden>
+      <div class="hero">
+        <div class="hero-text">
+          <span class="quest-tag"><i data-lucide="swords"></i>Quest baru · Modern Front End Developer</span>
+          <h1>Siap naik level<br />jadi <mark>front end developer</mark>?</h1>
+          <div class="quest-stats">
+            <div class="stat-tile"><span><i data-lucide="scroll-text"></i>Tantangan</span><b>30</b><small>soal pilihan ganda</small></div>
+            <div class="stat-tile"><span><i data-lucide="hourglass"></i>Waktu</span><b>45:00</b><small>menit pengerjaan</small></div>
+            <div class="stat-tile"><span><i data-lucide="map"></i>Dunia</span><b>3</b><small>Git · JS · React</small></div>
+          </div>
+          <div class="rpg-dialog start-dialog">
+            <span class="rpg-name">Mentor</span>
+            <p id="startText"></p>
+            <span class="rpg-caret" aria-hidden="true">▼</span>
+            <span class="rpg-hero" id="artMentor" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <div class="card rpg-card start-card">
+          <div class="art-stage" aria-hidden="true">
+            <span class="float f1" id="artGit"></span>
+            <span class="float f2" id="artJs"></span>
+            <span class="float f3" id="artReact"></span>
+            <span class="player">
+              <span class="nameplate"><b>Lv.1</b> <span id="plateName">Player</span></span>
+              <span class="mascot" id="artMascot"></span>
+            </span>
+            <span class="ground"></span>
+          </div>
+          <h2 class="rpg-title"><i data-lucide="user-round-plus"></i> Buat karakter</h2>
+          <label class="field">
+            <span>Nama lengkap <small class="muted">(jadi nama karaktermu)</small></span>
+            <input type="text" id="nameInput" maxlength="40" placeholder="mis. Ahmad Fauzan" autocomplete="name" />
+          </label>
+          <label class="field">
+            <span>Kelas <small class="muted">(opsional)</small></span>
+            <input type="text" id="classInput" maxlength="20" placeholder="mis. XI Rombel 1" />
+          </label>
+          <button class="btn btn-primary btn-lg btn-block btn-quest" id="startBtn"><i data-lucide="play"></i> Mulai Quest</button>
+          <p class="small muted start-note"><i data-lucide="maximize"></i> Ujian masuk mode layar penuh dan timer langsung berjalan.</p>
+        </div>
+      </div>
+
+      <div class="start-grid">
+        <div class="card rpg-card">
+          <h2 class="rpg-title"><i data-lucide="map"></i> Peta dunia</h2>
+          <ul class="mix">
+            <li><span class="cat-ico" data-cat="git"></span><span><small>Dunia 1</small><b>Git &amp; GitHub</b></span><span class="mix-n"><b>3</b> soal</span><i class="bar seg"><i style="width:10%"></i></i></li>
+            <li><span class="cat-ico" data-cat="js"></span><span><small>Dunia 2</small><b>JavaScript Dasar</b></span><span class="mix-n"><b>18</b> soal</span><i class="bar seg"><i style="width:60%"></i></i></li>
+            <li><span class="cat-ico" data-cat="react"></span><span><small>Dunia 3</small><b>React JS Dasar</b></span><span class="mix-n"><b>9</b> soal</span><i class="bar seg"><i style="width:30%"></i></i></li>
+          </ul>
+          <div class="diff-row" aria-label="Komposisi tingkat kesulitan">
+            <span class="diff mudah"><b>★</b>Mudah 40%</span>
+            <span class="diff sedang"><b>★★</b>Sedang 40%</span>
+            <span class="diff sulit"><b>★★★</b>Sulit 20%</span>
+          </div>
+          <p class="small muted mix-note">Soal JavaScript diambil merata dari setiap sub-topik: variabel, kondisi, loop, fungsi, array, objek, DOM, dan async.</p>
+          <div class="history" id="historyBox" hidden>
+            <h3 class="rpg-title"><i data-lucide="history"></i> Catatan petualangan</h3>
+            <ol id="historyList"></ol>
+          </div>
+        </div>
+        <div class="card rpg-card">
+          <h2 class="rpg-title"><i data-lucide="shield-alert"></i> Aturan dungeon</h2>
+          <ul class="rules">
+            <li><i data-lucide="timer"></i><span><b>45 menit, timer terus berjalan</b> termasuk saat halaman di-refresh. Waktu habis = jawaban otomatis dikumpulkan.</span></li>
+            <li><i data-lucide="maximize"></i><span><b>Wajib layar penuh.</b> Keluar dari layar penuh (tombol <kbd>Esc</kbd>) dicatat sebagai pelanggaran.</span></li>
+            <li><i data-lucide="app-window"></i><span><b>Jangan pindah tab.</b> Pindah tab atau membuka DevTools dicatat dan tampil di hasil akhir.</span></li>
+            <li><i data-lucide="mouse-pointer-ban"></i><span><b>Klik kanan &amp; copy dinonaktifkan</b> selama ujian.</span></li>
+            <li><i data-lucide="flag"></i><span><b>Ragu-ragu?</b> Tandai soalnya, lalu cek lagi sebelum mengumpulkan.</span></li>
+            <li><i data-lucide="book-open-check"></i><span><b>Pembahasan muncul setelah selesai</b>, lengkap dengan kunci dan link belajar.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Layar 2: Ujian ===== -->
+    <section class="screen exam" id="screenExam" hidden>
+      <div class="exam-grid">
+        <!-- Peta quest: dekorasi progres (info yang sama tersedia di navigasi soal) -->
+        <div class="card quest-path" aria-hidden="true">
+          <div class="qp-hud">
+            <span class="qp-world" id="qpWorld"></span>
+            <span class="qp-exp" id="qpExp"></span>
+          </div>
+          <span class="qp-cloud c1"></span><span class="qp-cloud c2"></span><span class="qp-cloud c3"></span>
+          <div class="qp-track">
+            <div class="qp-tiles" id="qpTiles"></div>
+            <div class="qp-hero" id="qpHero"><span class="qp-pop" id="qpPop">+1 EXP</span><span class="qp-sprite" id="qpHeroArt"></span></div>
+          </div>
+          <span class="qp-goal" id="qpGoal"></span>
+          <i class="qp-ground"></i>
+        </div>
+        <article class="card q-card" id="qCard"></article>
+        <div class="exam-side">
+        <aside class="card nav-card" id="navCard" aria-label="Navigasi soal">
+          <div class="nav-head">
+            <h2 class="card-title"><i data-lucide="list-checks"></i> Navigasi soal</h2>
+            <span class="small muted" id="answeredCount">0/30</span>
+            <button class="icon-btn sheet-close" id="sheetClose" aria-label="Tutup navigasi soal"><i data-lucide="x"></i></button>
+          </div>
+          <div class="num-grid" id="numGrid"></div>
+          <div class="legend">
+            <span><i class="lg lg-ans"></i>Terjawab</span>
+            <span><i class="lg lg-flag"></i>Ragu-ragu</span>
+            <span><i class="lg lg-empty"></i>Kosong</span>
+          </div>
+          <button class="btn btn-dark btn-block" id="submitOpen"><i data-lucide="send"></i> Kumpulkan Jawaban</button>
+          <p class="small muted viol-note" id="violNote"></p>
+        </aside>
+        <section class="card rpg-card party-card" aria-label="Status karakter">
+          <div class="party-head">
+            <span class="party-ava" id="partyAva"></span>
+            <div class="party-id"><b id="partyName">Player</b><small id="partyLv">Lv.1 · Front End Apprentice</small></div>
+          </div>
+          <div class="meter" title="Sisa waktu">
+            <span class="meter-k">HP</span><span class="meter-bar hp"><i id="hpBar"></i></span><small id="hpText">45:00</small>
+          </div>
+          <div class="meter" title="Soal terjawab">
+            <span class="meter-k">EXP</span><span class="meter-bar xp"><i id="xpBar"></i></span><small id="xpText">0/30</small>
+          </div>
+          <div class="rpg-dialog tip-box">
+            <span class="rpg-name">Mentor</span>
+            <p id="tipText"></p>
+            <span class="tip-ava" id="tipAva"></span>
+          </div>
+        </section>
+        </div>
+      </div>
+      <!-- Bar navigasi bawah (HP/tablet) -->
+      <nav class="exam-bar" aria-label="Navigasi cepat">
+        <button class="btn" id="barPrev" aria-label="Soal sebelumnya"><i data-lucide="chevron-left"></i></button>
+        <button class="btn" id="barFlag" aria-label="Tandai ragu-ragu" aria-pressed="false"><i data-lucide="flag"></i></button>
+        <button class="btn bar-grid" id="barGrid" aria-expanded="false" aria-controls="navCard"><i data-lucide="layout-grid"></i><span id="barCount">0/30</span></button>
+        <button class="btn btn-primary bar-next" id="barNext"></button>
+      </nav>
+      <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+    </section>
+
+    <!-- ===== Layar 3: Hasil ===== -->
+    <section class="screen" id="screenResult" hidden>
+      <div class="result-hero card" id="resultHero"></div>
+      <div class="result-cats" id="resultCats"></div>
+      <div class="review-head">
+        <h2><i data-lucide="book-open"></i> Kunci jawaban &amp; pembahasan</h2>
+        <div class="seg" id="reviewFilter" role="tablist">
+          <button class="on" data-f="all">Semua</button>
+          <button data-f="wrong">Salah/Kosong</button>
+          <button data-f="right">Benar</button>
+        </div>
+      </div>
+      <div class="review" id="reviewList"></div>
+      <div class="result-actions">
+        <button class="btn btn-primary btn-lg" id="retryBtn"><i data-lucide="rotate-ccw"></i> Latihan Lagi (soal diacak ulang)</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-foot">HSI Boarding School Purworejo · JS-AXE — Latihan Ujian Akhir Modern Front End Developer</footer>
+
+  <!-- Modal konfirmasi -->
+  <div class="modal" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" hidden>
+    <div class="modal-box">
+      <div class="modal-art" id="confirmArt"></div>
+      <h3 id="confirmTitle">Kumpulkan jawaban sekarang?</h3>
+      <p id="confirmText"></p>
+      <p class="small muted" id="confirmHint" hidden>Gunakan tombol di bawah. Menekan <kbd>Esc</kbd> akan keluar dari layar penuh dan dicatat pelanggaran.</p>
+      <div class="modal-actions">
+        <button class="btn" id="confirmNo">Cek lagi</button>
+        <button class="btn btn-primary" id="confirmYes"><i data-lucide="send"></i> Ya, kumpulkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay DevTools -->
+  <div class="guard" id="guard" hidden>
+    <div class="modal-box">
+      <div class="modal-art" id="guardArt"></div>
+      <h3>DevTools terdeteksi</h3>
+      <p>Tutup DevTools (Inspect Element) untuk melanjutkan ujian. Kejadian ini dicatat sebagai pelanggaran.</p>
+      <p class="small muted">Tidak membuka DevTools? Coba kembalikan zoom browser ke 100% dengan <kbd>Ctrl</kbd> + <kbd>0</kbd>.</p>
+    </div>
+  </div>
+
+  <!-- Gerbang layar penuh -->
+  <div class="guard fs-gate" id="fsGate" role="dialog" aria-modal="true" aria-labelledby="fsTitle" hidden>
+    <div class="modal-box">
+      <div class="modal-art" id="fsArt"></div>
+      <h3 id="fsTitle">Ujian harus dalam layar penuh</h3>
+      <p>Klik tombol di bawah untuk kembali ke mode layar penuh. Timer tetap berjalan.</p>
+      <div class="modal-actions">
+        <button class="btn btn-primary btn-lg" id="fsBtn"><i data-lucide="maximize"></i> Masuk layar penuh &amp; lanjutkan</button>
+      </div>
+      <button class="link-btn" id="fsSkip" hidden>Layar penuh tidak bisa? Lanjut tanpa layar penuh (dicatat pelanggaran)</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="vendor/lucide.min.js"></script>
+  <script src="vendor/highlight.min.js"></script>
+  <script src="pixel.js?v=7"></script>
+  <script src="questions.js?v=3"></script>
+  <script src="app.js?v=11"></script>
+</body>
+</html>
