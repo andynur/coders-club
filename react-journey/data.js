@@ -574,12 +574,19 @@ export default StudentForm;`, lang: "javascript", title: "StudentForm.jsx", run:
 
         { h: "5.4 Organizing StudentForm" },
         { p: "Sekarang kita kembangkan contoh satu input menjadi **Student Registration Form** seperti demo. Form memiliki lima field: nama lengkap, kelas, email, bahasa pemrograman favorit, dan motivasi belajar coding." },
-        { p: "Simpan komponen di `StudentForm.jsx` dan style-nya di `StudentForm.css`. `App.jsx` cukup menampilkan `<StudentForm />`. Dengan begitu, logika form lebih mudah ditemukan saat kamu ingin memperbaikinya." },
+        { p: "Lanjutkan proyek **hsi-react-app** yang sudah dipakai di kelas. Komponen satu input `src/components/StudentForm.jsx` sudah dipanggil setelah `StudentList` di `App.jsx`. Kita akan mengembangkan komponen itu menjadi form lengkap, dengan style di `src/components/StudentForm.css`." },
         { code: `src/
+├── assets/
+├── components/
+│   ├── StudentList.jsx
+│   ├── StudentForm.jsx
+│   ├── StudentForm.css
+│   └── ...
 ├── App.jsx
-├── StudentForm.jsx
-├── StudentForm.css
+├── App.css
+├── index.css
 └── main.jsx`, lang: "plaintext", title: "Struktur file" },
+        { p: "`App.jsx` sudah berisi hero, sapaan, dan daftar siswa. Pertahankan bagian tersebut, lalu gunakan `<StudentForm />` yang sudah ada. `main.jsx` tetap mengimpor `index.css`, sedangkan `App.jsx` mengimpor `App.css`. Buka contoh lengkap di bagian 5.10 untuk melihat integrasinya." },
         { h: "5.5 Managing Multiple Inputs" },
         { p: "Lima input berarti lima nilai yang perlu diingat. Kita dapat mengelompokkannya dalam **satu objek state**. Semua nilai awal berupa string kosong agar input langsung memiliki nilai sejak render pertama." },
         { code: `const INITIAL_FORM = {
@@ -661,7 +668,7 @@ if (!form.fullName.trim()) {
         { tip: "Contoh lengkap memakai `noValidate` pada form agar popup validasi bawaan browser tidak mendahului pesan error buatan React. Pemeriksaan email di contoh ini adalah pemeriksaan format sederhana, bukan bukti bahwa alamat email benar-benar ada.", kind: "key" },
         { p: "Hubungkan label ke input melalui `htmlFor` dan `id`. Pada contoh lengkap, `aria-invalid` menandai input yang salah dan `aria-describedby` menghubungkannya dengan pesan error. Jadi pesan tidak hanya dibedakan lewat warna." },
         { h: "5.8 Result Card & Reset" },
-        { p: "Jika `submittedStudent` berisi data, tampilkan `<StudentCard />` dan kirim datanya melalui props. Sebelum submit berhasil, tampilkan petunjuk untuk mengisi form." },
+        { p: "Jika `submittedStudent` berisi data, tampilkan `<RegistrationResult />` dan kirim datanya melalui props. Sebelum submit berhasil, tampilkan petunjuk untuk mengisi form." },
         { code: `{submittedStudent ? (
   <StudentCard student={submittedStudent} />
 ) : (
@@ -679,7 +686,7 @@ if (!form.fullName.trim()) {
 </button>`, lang: "javascript", title: "Reset seluruh state form" },
         { p: "Tombol Reset memakai `type=\"button\"` agar tidak men-submit form. Karena nilai input dikendalikan state, reset dilakukan dengan memperbarui state tersebut." },
         { h: "5.9 Component Styles" },
-        { p: "Impor `StudentForm.css` dari `StudentForm.jsx`. Pakai awalan class `student-form` agar nama class mudah dikenali dan selector hanya menargetkan bagian form ini." },
+        { p: "Impor `./StudentForm.css` dari `src/components/StudentForm.jsx`. Pakai awalan class `student-form` agar nama class mudah dikenali dan selector hanya menargetkan bagian form ini." },
         { code: `import "./StudentForm.css";
 
 // Di JSX:
@@ -699,23 +706,54 @@ if (!form.fullName.trim()) {
   font: inherit;
 }`, lang: "css", title: "Style untuk elemen form" },
         { p: "CSS biasa tetap berlaku secara global meskipun diimpor dari komponen. Karena itu, hindari selector umum seperti `button`, `body`, atau `h1` saja untuk style khusus form. Selector di atas menyebut class milik `StudentForm`." },
+        { p: "Proyek kelas sudah memiliki teks rata tengah dan tema gelap dari `index.css`. Contoh CSS memberi `text-align: left`, `color-scheme: light`, dan warna judul pada area `.student-form` agar isian tetap terbaca. Lebarnya mengikuti ruang yang tersedia di `#center`." },
         { h: "5.10 Complete Example" },
-        { p: "Coba susun sendiri terlebih dahulu, lalu buka contoh lengkap berikut untuk membandingkan. Buat file sesuai judul setiap blok. Contoh ini memakai React dan CSS biasa tanpa library form tambahan." },
-        { peek: "Lihat kode lengkap main.jsx", code: `import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import App from "./App.jsx";
+        { p: "Coba susun sendiri terlebih dahulu, lalu buka contoh lengkap berikut untuk membandingkan. Perbarui `src/components/StudentForm.jsx` dan tambahkan CSS di folder yang sama. Contoh `App.jsx` dan `main.jsx` mempertahankan konteks proyek kelas. Contoh ini memakai React dan CSS biasa tanpa library form tambahan." },
+        { peek: "Lihat kode lengkap src/main.jsx", code: `import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import './index.css'
+import App from './App.jsx'
 
-createRoot(document.getElementById("root")).render(
+createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />
   </StrictMode>,
-);`, lang: "javascript", title: "main.jsx" },
-        { peek: "Lihat kode lengkap App.jsx", code: `import StudentForm from "./StudentForm.jsx";
+)`, lang: "javascript", title: "src/main.jsx" },
+        { peek: "Lihat kode lengkap src/App.jsx", code: `import heroImg from "./assets/hero.png";
+import viteLogo from "./assets/vite.svg";
+import hsiLogo from "./assets/hsi-logo.jpg";
+import StudentList from "./components/StudentList";
+import StudentForm from "./components/StudentForm";
+import "./App.css";
 
-export default function App() {
-  return <StudentForm />;
-}`, lang: "javascript", title: "App.jsx" },
-        { peek: "Lihat kode lengkap StudentForm.jsx", code: `import { useState } from "react";
+function App() {
+  return (
+    <>
+      <section id="center">
+        <div className="hero">
+          <img src={heroImg} className="base" width="170" height="179" alt="" />
+          <img src={hsiLogo} className="framework" alt="HSI BS logo" />
+          <img src={viteLogo} className="vite" alt="Vite logo" />
+        </div>
+        <div>
+          <h1>Assalamu'alaikum! 👋</h1>
+          <h2>Welcome to HSI-BS React Class</h2>
+          <p>My first React application.</p>
+        </div>
+        {/* call components */}
+        <StudentList />
+        <StudentForm />
+      </section>
+
+      <section id="spacer"></section>
+      <section id="spacer"></section>
+      <section id="spacer"></section>
+    </>
+  );
+}
+
+export default App;`, lang: "javascript", title: "src/App.jsx" },
+        { peek: "Lihat kode lengkap src/components/StudentForm.jsx", code: `import { useState } from "react";
 import "./StudentForm.css";
 
 const INITIAL_FORM = {
@@ -755,7 +793,7 @@ function StudentField({ id, label, error, children }) {
   );
 }
 
-function StudentCard({ student }) {
+function RegistrationResult({ student }) {
   return (
     <section className="student-form__result" aria-labelledby="student-result-title">
       <p className="student-form__success">✓ Pendaftaran berhasil</p>
@@ -883,7 +921,7 @@ export default function StudentForm() {
             ).join("\\n")}</pre>
           </section>
           {submittedStudent ? (
-            <StudentCard student={submittedStudent} />
+            <RegistrationResult student={submittedStudent} />
           ) : (
             <p className="student-form__hint">Isi form, lalu tekan Submit untuk melihat kartu pendaftaran.</p>
           )}
@@ -891,20 +929,25 @@ export default function StudentForm() {
       </div>
     </section>
   );
-}`, lang: "javascript", title: "StudentForm.jsx" },
-        { peek: "Lihat kode lengkap StudentForm.css", code: `.student-form {
+}`, lang: "javascript", title: "src/components/StudentForm.jsx" },
+        { peek: "Lihat kode lengkap src/components/StudentForm.css", code: `.student-form {
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: #292b30;
   background: #fff;
   border: 1px solid #e7e5e1;
   border-radius: 22px;
   box-shadow: 0 3px 10px #2424240c;
-  margin: 36px auto;
-  max-width: 1180px;
+  color-scheme: light;
+  text-align: left;
+  width: 100%;
+  min-width: 0;
+  margin: 12px 0;
+  max-width: 1080px;
   overflow: hidden;
 }
 .student-form *, .student-form *::before, .student-form *::after { box-sizing: border-box; }
 .student-form h1, .student-form h2, .student-form p { margin-top: 0; }
+.student-form h1, .student-form h2 { color: #292b30; letter-spacing: normal; }
 .student-form__header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 28px; background: #f7f6f4; border-bottom: 1px solid #e7e5e1; }
 .student-form__eyebrow { margin-bottom: 5px; color: #77736d; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .student-form__header h1 { margin-bottom: 0; font-size: clamp(1.35rem, 3vw, 1.8rem); }
@@ -940,10 +983,11 @@ export default function StudentForm() {
 .student-form__data dd { overflow-wrap: anywhere; margin: 0; line-height: 1.5; }
 
 @media (max-width: 760px) {
-  .student-form { margin: 12px; }
+  .student-form { margin: 12px 0; }
   .student-form__header, .student-form__content { padding: 18px; }
   .student-form__content { grid-template-columns: 1fr; gap: 24px; }
-}`, lang: "css", title: "StudentForm.css" },
+}`, lang: "css", title: "src/components/StudentForm.css" },
+        { p: "`StudentField` dan `RegistrationResult` adalah komponen kecil di dalam file `StudentForm.jsx`. Nama hasil pendaftaran dibedakan dari `StudentCard.jsx` yang sudah ada di proyek dari pelajaran sebelumnya." },
         { tip: "Data pendaftaran hanya tersimpan selama halaman ini terbuka. Memuat ulang halaman akan menghapus state. Gunakan data contoh ketika berlatih di kelas.", kind: "tip" },
         { h: "5.11 Try It Yourself" },
         { olist: ["Submit form kosong dan baca pesan error pada setiap field.", "Isi nama dengan dua karakter dan coba email `siswa@`. Perbaiki keduanya, lalu lengkapi pilihan dan motivasi.", "Amati panel state: setiap ketikan dan pilihan harus memperbarui field yang tepat tanpa menghapus field lain.", "Submit data valid. Cocokkan isi kartu hasil dengan isian form.", "Edit satu field, lalu tekan Reset. Periksa bahwa isian, error, dan hasil kembali kosong."] },

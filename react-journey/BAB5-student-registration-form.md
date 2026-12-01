@@ -23,54 +23,88 @@ Aplikasi menerima lima data: nama lengkap, kelas, email, bahasa pemrograman favo
 
 ## Persiapan proyek
 
-Jika kelas belum memiliki proyek React, buat proyek Vite:
+Materi ini melanjutkan proyek `hsi-react-app` yang sudah digunakan di kelas. Buka proyek tersebut, lalu jalankan:
 
 ```bash
-npm create vite@latest student-registration -- --template react
-cd student-registration
-npm install
+cd /Users/mac/Dev/HSI/hsi-react-app
 npm run dev
 ```
 
-Buat komponen khusus form agar mudah dipakai ulang dan style-nya tidak mengubah komponen lain. Struktur file yang digunakan:
+Pada proyek ini, `App.jsx` sudah menampilkan hero, sapaan, `StudentList`, dan `StudentForm`. Kita mengembangkan `src/components/StudentForm.jsx` yang semula hanya memiliki satu input nama menjadi form pendaftaran lengkap. Tambahkan `StudentForm.css` di folder yang sama.
 
 ```text
 src/
+├── assets/
+├── components/
+│   ├── StudentList.jsx
+│   ├── StudentForm.jsx      # Kembangkan form satu input di sini
+│   ├── StudentForm.css      # Tambahkan style khusus form
+│   └── ...                  # Komponen pelajaran sebelumnya
 ├── App.jsx
-├── StudentForm.jsx
-├── StudentForm.css
+├── App.css
+├── index.css
 └── main.jsx
 ```
 
-`StudentForm.jsx` mengimpor CSS miliknya sendiri. `App.jsx` cukup menampilkan komponen tersebut.
+`StudentForm.jsx` mengimpor `./StudentForm.css`. `App.jsx` tetap menggunakan `./components/StudentForm` dan menampilkannya setelah `<StudentList />`. Berikut contoh integrasi lengkap sesuai konteks proyek kelas.
 
 ## Kode lengkap
 
 ### `src/main.jsx`
 
 ```jsx
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import App from "./App.jsx";
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import './index.css'
+import App from './App.jsx'
 
-createRoot(document.getElementById("root")).render(
+createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />
   </StrictMode>,
-);
+)
 ```
 
 ### `src/App.jsx`
 
 ```jsx
-import StudentForm from "./StudentForm.jsx";
+import heroImg from "./assets/hero.png";
+import viteLogo from "./assets/vite.svg";
+import hsiLogo from "./assets/hsi-logo.jpg";
+import StudentList from "./components/StudentList";
+import StudentForm from "./components/StudentForm";
+import "./App.css";
 
-export default function App() {
-  return <StudentForm />;
+function App() {
+  return (
+    <>
+      <section id="center">
+        <div className="hero">
+          <img src={heroImg} className="base" width="170" height="179" alt="" />
+          <img src={hsiLogo} className="framework" alt="HSI BS logo" />
+          <img src={viteLogo} className="vite" alt="Vite logo" />
+        </div>
+        <div>
+          <h1>Assalamu'alaikum! 👋</h1>
+          <h2>Welcome to HSI-BS React Class</h2>
+          <p>My first React application.</p>
+        </div>
+        {/* call components */}
+        <StudentList />
+        <StudentForm />
+      </section>
+
+      <section id="spacer"></section>
+      <section id="spacer"></section>
+      <section id="spacer"></section>
+    </>
+  );
 }
+
+export default App;
 ```
 
-### `src/StudentForm.jsx`
+### `src/components/StudentForm.jsx`
 
 ```jsx
 import { useState } from "react";
@@ -113,7 +147,7 @@ function StudentField({ id, label, error, children }) {
   );
 }
 
-function StudentCard({ student }) {
+function RegistrationResult({ student }) {
   return (
     <section className="student-form__result" aria-labelledby="student-result-title">
       <p className="student-form__success">✓ Pendaftaran berhasil</p>
@@ -241,7 +275,7 @@ export default function StudentForm() {
             ).join("\n")}</pre>
           </section>
           {submittedStudent ? (
-            <StudentCard student={submittedStudent} />
+            <RegistrationResult student={submittedStudent} />
           ) : (
             <p className="student-form__hint">Isi form, lalu tekan Submit untuk melihat kartu pendaftaran.</p>
           )}
@@ -252,7 +286,7 @@ export default function StudentForm() {
 }
 ```
 
-### `src/StudentForm.css`
+### `src/components/StudentForm.css`
 
 ```css
 .student-form {
@@ -262,12 +296,17 @@ export default function StudentForm() {
   border: 1px solid #e7e5e1;
   border-radius: 22px;
   box-shadow: 0 3px 10px #2424240c;
-  margin: 36px auto;
-  max-width: 1180px;
+  color-scheme: light;
+  text-align: left;
+  width: 100%;
+  min-width: 0;
+  margin: 12px 0;
+  max-width: 1080px;
   overflow: hidden;
 }
 .student-form *, .student-form *::before, .student-form *::after { box-sizing: border-box; }
 .student-form h1, .student-form h2, .student-form p { margin-top: 0; }
+.student-form h1, .student-form h2 { color: #292b30; letter-spacing: normal; }
 .student-form__header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 28px; background: #f7f6f4; border-bottom: 1px solid #e7e5e1; }
 .student-form__eyebrow { margin-bottom: 5px; color: #77736d; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .student-form__header h1 { margin-bottom: 0; font-size: clamp(1.35rem, 3vw, 1.8rem); }
@@ -303,11 +342,17 @@ export default function StudentForm() {
 .student-form__data dd { overflow-wrap: anywhere; margin: 0; line-height: 1.5; }
 
 @media (max-width: 760px) {
-  .student-form { margin: 12px; }
+  .student-form { margin: 12px 0; }
   .student-form__header, .student-form__content { padding: 18px; }
   .student-form__content { grid-template-columns: 1fr; gap: 24px; }
 }
 ```
+
+### Mengapa CSS form perlu selector khusus?
+
+Proyek kelas sudah memiliki `index.css` untuk tema, judul, dan layout `#root`, serta `App.css` untuk hero dan komponen sebelumnya. Root aplikasi memiliki teks rata tengah dan tema gelap otomatis. Karena itu, `.student-form` mengatur `text-align: left`, lebar, dan `color-scheme: light` untuk area form, serta warna judulnya sendiri. Aturan ini menjaga form tetap terbaca dalam tema proyek.
+
+Semua style form memakai class berawalan `student-form`. `font: inherit` hanya diberikan pada input, select, textarea, dan tombol milik form tersebut. Komponen kecil `StudentField` dan `RegistrationResult` tetap berada di file `StudentForm.jsx`; nama `RegistrationResult` membedakannya dari `StudentCard.jsx` yang sudah ada dari pelajaran sebelumnya.
 
 ## Alur mengajar yang disarankan
 
