@@ -572,11 +572,391 @@ export default StudentForm;`, lang: "javascript", title: "StudentForm.jsx", run:
         { p: "Validasi sederhana meliputi:" },
         { list: ["Required fields.", "Minimum text length.", "Valid email format.", "Selecting predefined options.", "Showing error messages."] },
 
+        { h: "5.4 Organizing StudentForm" },
+        { p: "Sekarang kita kembangkan contoh satu input menjadi **Student Registration Form** seperti demo. Form memiliki lima field: nama lengkap, kelas, email, bahasa pemrograman favorit, dan motivasi belajar coding." },
+        { p: "Simpan komponen di `StudentForm.jsx` dan style-nya di `StudentForm.css`. `App.jsx` cukup menampilkan `<StudentForm />`. Dengan begitu, logika form lebih mudah ditemukan saat kamu ingin memperbaikinya." },
+        { code: `src/
+├── App.jsx
+├── StudentForm.jsx
+├── StudentForm.css
+└── main.jsx`, lang: "plaintext", title: "Struktur file" },
+        { h: "5.5 Managing Multiple Inputs" },
+        { p: "Lima input berarti lima nilai yang perlu diingat. Kita dapat mengelompokkannya dalam **satu objek state**. Semua nilai awal berupa string kosong agar input langsung memiliki nilai sejak render pertama." },
+        { code: `const INITIAL_FORM = {
+  fullName: "",
+  grade: "",
+  email: "",
+  language: "",
+  motivation: "",
+};
+
+const [form, setForm] = useState(INITIAL_FORM);`, lang: "javascript", title: "State untuk lima field" },
+        { p: "Pada setiap input, samakan atribut `name` dengan key di state. `value` mengambil nilai dari state, sedangkan `onChange` menjalankan fungsi yang memperbaruinya." },
+        { code: `<input
+  name="fullName"
+  value={form.fullName}
+  onChange={handleChange}
+/>
+
+function handleChange(event) {
+  const { name, value } = event.target;
+  setForm((currentForm) => ({
+    ...currentForm,
+    [name]: value,
+  }));
+}`, lang: "javascript", title: "Satu handler untuk banyak input" },
+        { list: ["`event.target` adalah elemen yang sedang diubah.", "`name` menunjukkan field mana yang berubah, misalnya `fullName`.", "`value` berisi nilai terbaru dari input tersebut.", "`...currentForm` menyalin field lain agar tetap tersimpan.", "`[name]: value` memperbarui key sesuai isi variabel `name`. Ini disebut *computed property name*."] },
+        { analogy: "Bayangkan formulir sebagai **map berisi lima lembar data**. Saat nama berubah, kamu membuat salinan map lalu mengganti lembar nama. Lembar kelas, email, bahasa, dan motivasi ikut disalin agar tidak hilang.", title: "Satu map, lima data", icon: "📁" },
+        { tip: "Jangan memakai `setForm({ fullName: value })` untuk mengganti satu field. State objek akan diganti seluruhnya sehingga field lain hilang. Jangan pula mengubah `form.fullName` secara langsung; buat objek baru melalui setter.", kind: "warn" },
+        { h: "5.6 Select & Textarea" },
+        { p: "`select` dan `textarea` juga bisa menjadi controlled input. Polanya tetap sama: `value` dari state dan `onChange` untuk memperbaruinya." },
+        { code: `<select name="grade" value={form.grade} onChange={handleChange}>
+  <option value="">— Pilih kelas —</option>
+  <option value="X">X</option>
+  <option value="XI">XI</option>
+  <option value="XII">XII</option>
+</select>
+
+<textarea
+  name="motivation"
+  value={form.motivation}
+  onChange={handleChange}
+  placeholder="Kenapa ingin belajar coding?"
+/>`, lang: "javascript", title: "Pilihan kelas dan motivasi" },
+        { p: "Pilihan awal memiliki `value=\"\"` sehingga kita tahu siswa belum memilih kelas. Di React, pilihan aktif dikendalikan oleh `value` pada `select`. Isi textarea juga diberikan melalui `value`." },
+        { h: "5.7 Showing Validation Errors" },
+        { p: "Kita membutuhkan tiga state dengan tugas berbeda. `form` menyimpan isian yang sedang diedit, `errors` menyimpan pesan kesalahan, dan `submittedStudent` menyimpan salinan data yang berhasil disubmit." },
+        { code: `const [form, setForm] = useState(INITIAL_FORM);
+const [errors, setErrors] = useState({});
+const [submittedStudent, setSubmittedStudent] = useState(null);`, lang: "javascript", title: "Pisahkan tugas setiap state" },
+        { p: "Fungsi `validateForm(form)` pada contoh lengkap mengembalikan objek error. Setiap key sesuai nama field. `trim()` membantu mendeteksi input yang hanya berisi spasi dan menghitung panjang nama tanpa spasi di awal atau akhir." },
+        { code: `const errors = {};
+
+if (!form.fullName.trim()) {
+  errors.fullName = "Nama wajib diisi.";
+} else if (form.fullName.trim().length < 3) {
+  errors.fullName = "Nama minimal tiga karakter.";
+}
+
+// Contoh tampilan pesan di bawah input:
+{errors.fullName && <p>{errors.fullName}</p>}`, lang: "javascript", title: "Validasi nama dan pesan error" },
+        { p: "Saat Submit ditekan, periksa semua field. Jika `Object.keys(nextErrors).length` lebih dari nol, hentikan proses dengan `return`. Jika tidak ada error, simpan salinan data ke `submittedStudent`." },
+        { code: `function handleSubmit(event) {
+  event.preventDefault();
+  const nextErrors = validateForm(form);
+  setErrors(nextErrors);
+
+  if (Object.keys(nextErrors).length > 0) {
+    setSubmittedStudent(null);
+    return;
+  }
+
+  setSubmittedStudent({
+    ...form,
+    fullName: form.fullName.trim(),
+    email: form.email.trim(),
+    motivation: form.motivation.trim(),
+  });
+}`, lang: "javascript", title: "Validasi sebelum menampilkan hasil" },
+        { tip: "Contoh lengkap memakai `noValidate` pada form agar popup validasi bawaan browser tidak mendahului pesan error buatan React. Pemeriksaan email di contoh ini adalah pemeriksaan format sederhana, bukan bukti bahwa alamat email benar-benar ada.", kind: "key" },
+        { p: "Hubungkan label ke input melalui `htmlFor` dan `id`. Pada contoh lengkap, `aria-invalid` menandai input yang salah dan `aria-describedby` menghubungkannya dengan pesan error. Jadi pesan tidak hanya dibedakan lewat warna." },
+        { h: "5.8 Result Card & Reset" },
+        { p: "Jika `submittedStudent` berisi data, tampilkan `<StudentCard />` dan kirim datanya melalui props. Sebelum submit berhasil, tampilkan petunjuk untuk mengisi form." },
+        { code: `{submittedStudent ? (
+  <StudentCard student={submittedStudent} />
+) : (
+  <p>Isi form, lalu tekan Submit.</p>
+)}`, lang: "javascript", title: "Feedback setelah submit" },
+        { p: "Di contoh lengkap, ketika siswa mengedit field, pesan error field tersebut dan hasil submit sebelumnya dibersihkan. Pesan yang hilang belum berarti data pasti valid; pemeriksaan dilakukan lagi saat Submit ditekan." },
+        { code: `function handleReset() {
+  setForm(INITIAL_FORM);
+  setErrors({});
+  setSubmittedStudent(null);
+}
+
+<button type="button" onClick={handleReset}>
+  Reset
+</button>`, lang: "javascript", title: "Reset seluruh state form" },
+        { p: "Tombol Reset memakai `type=\"button\"` agar tidak men-submit form. Karena nilai input dikendalikan state, reset dilakukan dengan memperbarui state tersebut." },
+        { h: "5.9 Component Styles" },
+        { p: "Impor `StudentForm.css` dari `StudentForm.jsx`. Pakai awalan class `student-form` agar nama class mudah dikenali dan selector hanya menargetkan bagian form ini." },
+        { code: `import "./StudentForm.css";
+
+// Di JSX:
+<button className="student-form__button" type="submit">
+  Submit
+</button>`, lang: "javascript", title: "CSS milik komponen" },
+        { code: `.student-form__button {
+  font: inherit;
+  padding: 9px 16px;
+  border-radius: 9px;
+}
+
+.student-form__field input,
+.student-form__field select,
+.student-form__field textarea {
+  width: 100%;
+  font: inherit;
+}`, lang: "css", title: "Style untuk elemen form" },
+        { p: "CSS biasa tetap berlaku secara global meskipun diimpor dari komponen. Karena itu, hindari selector umum seperti `button`, `body`, atau `h1` saja untuk style khusus form. Selector di atas menyebut class milik `StudentForm`." },
+        { h: "5.10 Complete Example" },
+        { p: "Coba susun sendiri terlebih dahulu, lalu buka contoh lengkap berikut untuk membandingkan. Buat file sesuai judul setiap blok. Contoh ini memakai React dan CSS biasa tanpa library form tambahan." },
+        { peek: "Lihat kode lengkap main.jsx", code: `import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import App from "./App.jsx";
+
+createRoot(document.getElementById("root")).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);`, lang: "javascript", title: "main.jsx" },
+        { peek: "Lihat kode lengkap App.jsx", code: `import StudentForm from "./StudentForm.jsx";
+
+export default function App() {
+  return <StudentForm />;
+}`, lang: "javascript", title: "App.jsx" },
+        { peek: "Lihat kode lengkap StudentForm.jsx", code: `import { useState } from "react";
+import "./StudentForm.css";
+
+const INITIAL_FORM = {
+  fullName: "",
+  grade: "",
+  email: "",
+  language: "",
+  motivation: "",
+};
+
+function validateForm(form) {
+  const errors = {};
+
+  if (!form.fullName.trim()) errors.fullName = "Nama wajib diisi.";
+  else if (form.fullName.trim().length < 3) errors.fullName = "Nama minimal tiga karakter.";
+
+  if (!form.grade) errors.grade = "Silakan pilih kelas.";
+
+  if (!form.email.trim()) errors.email = "Email wajib diisi.";
+  else if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(form.email.trim())) {
+    errors.email = "Masukkan alamat email dengan format yang benar.";
+  }
+
+  if (!form.language) errors.language = "Silakan pilih bahasa pemrograman.";
+  if (!form.motivation.trim()) errors.motivation = "Motivasi wajib diisi.";
+
+  return errors;
+}
+
+function StudentField({ id, label, error, children }) {
+  return (
+    <div className="student-form__field">
+      <label htmlFor={id}>{label}</label>
+      {children}
+      {error && <p className="student-form__error" id={\`\${id}-error\`}>{error}</p>}
+    </div>
+  );
+}
+
+function StudentCard({ student }) {
+  return (
+    <section className="student-form__result" aria-labelledby="student-result-title">
+      <p className="student-form__success">✓ Pendaftaran berhasil</p>
+      <h2 id="student-result-title">Data siswa</h2>
+      <dl className="student-form__data">
+        <div><dt>Nama</dt><dd>{student.fullName}</dd></div>
+        <div><dt>Kelas</dt><dd>{student.grade}</dd></div>
+        <div><dt>Email</dt><dd>{student.email}</dd></div>
+        <div><dt>Bahasa favorit</dt><dd>{student.language}</dd></div>
+        <div><dt>Motivasi</dt><dd>{student.motivation}</dd></div>
+      </dl>
+    </section>
+  );
+}
+
+export default function StudentForm() {
+  const [form, setForm] = useState(INITIAL_FORM);
+  const [errors, setErrors] = useState({});
+  const [submittedStudent, setSubmittedStudent] = useState(null);
+
+  function handleChange(event) {
+    const { name, value } = event.target;
+    setForm((currentForm) => ({ ...currentForm, [name]: value }));
+    setErrors((currentErrors) => ({ ...currentErrors, [name]: "" }));
+    setSubmittedStudent(null);
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    const nextErrors = validateForm(form);
+    setErrors(nextErrors);
+
+    if (Object.keys(nextErrors).length > 0) {
+      setSubmittedStudent(null);
+      return;
+    }
+
+    setSubmittedStudent({
+      ...form,
+      fullName: form.fullName.trim(),
+      email: form.email.trim(),
+      motivation: form.motivation.trim(),
+    });
+  }
+
+  function handleReset() {
+    setForm(INITIAL_FORM);
+    setErrors({});
+    setSubmittedStudent(null);
+  }
+
+  return (
+    <section className="student-form" aria-labelledby="student-form-title">
+      <header className="student-form__header">
+        <div>
+          <p className="student-form__eyebrow">React Journey · BAB 5</p>
+          <h1 id="student-form-title">Student Registration Form</h1>
+        </div>
+        <span className="student-form__live"><span aria-hidden="true" /> Live</span>
+      </header>
+
+      <div className="student-form__content">
+        <form className="student-form__fields" onSubmit={handleSubmit} noValidate>
+          <StudentField id="fullName" label="Full Name" error={errors.fullName}>
+            <input id="fullName" name="fullName" type="text" autoComplete="name"
+              placeholder="mis. Ahmad Fauzan" value={form.fullName} onChange={handleChange}
+              aria-invalid={Boolean(errors.fullName)}
+              aria-describedby={errors.fullName ? "fullName-error" : undefined} />
+          </StudentField>
+
+          <StudentField id="grade" label="Class" error={errors.grade}>
+            <select id="grade" name="grade" value={form.grade} onChange={handleChange}
+              aria-invalid={Boolean(errors.grade)}
+              aria-describedby={errors.grade ? "grade-error" : undefined}>
+              <option value="">— Pilih kelas —</option>
+              <option value="X">X</option>
+              <option value="XI">XI</option>
+              <option value="XII">XII</option>
+            </select>
+          </StudentField>
+
+          <StudentField id="email" label="Email" error={errors.email}>
+            <input id="email" name="email" type="email" autoComplete="email"
+              placeholder="nama@email.com" value={form.email} onChange={handleChange}
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? "email-error" : undefined} />
+          </StudentField>
+
+          <StudentField id="language" label="Favorite Programming Language" error={errors.language}>
+            <select id="language" name="language" value={form.language} onChange={handleChange}
+              aria-invalid={Boolean(errors.language)}
+              aria-describedby={errors.language ? "language-error" : undefined}>
+              <option value="">— Pilih bahasa —</option>
+              <option value="JavaScript">JavaScript</option>
+              <option value="Python">Python</option>
+              <option value="PHP">PHP</option>
+              <option value="Dart">Dart</option>
+              <option value="Go">Go</option>
+            </select>
+          </StudentField>
+
+          <StudentField id="motivation" label="Motivation to Learn Coding" error={errors.motivation}>
+            <textarea id="motivation" name="motivation" rows="4"
+              placeholder="Kenapa ingin belajar coding?" value={form.motivation}
+              onChange={handleChange} aria-invalid={Boolean(errors.motivation)}
+              aria-describedby={errors.motivation ? "motivation-error" : undefined} />
+          </StudentField>
+
+          <div className="student-form__actions">
+            <button className="student-form__button student-form__button--primary" type="submit">
+              ✓ Submit
+            </button>
+            <button className="student-form__button student-form__button--secondary"
+              type="button" onClick={handleReset}>
+              ↺ Reset
+            </button>
+          </div>
+        </form>
+
+        <aside className="student-form__side" aria-label="Status form">
+          <section className="student-form__state" aria-live="polite">
+            <h2>Controlled state (live)</h2>
+            <pre>{Object.entries(form).map(([key, value]) =>
+              \`\${key}: \${JSON.stringify(value)}\`,
+            ).join("\\n")}</pre>
+          </section>
+          {submittedStudent ? (
+            <StudentCard student={submittedStudent} />
+          ) : (
+            <p className="student-form__hint">Isi form, lalu tekan Submit untuk melihat kartu pendaftaran.</p>
+          )}
+        </aside>
+      </div>
+    </section>
+  );
+}`, lang: "javascript", title: "StudentForm.jsx" },
+        { peek: "Lihat kode lengkap StudentForm.css", code: `.student-form {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #292b30;
+  background: #fff;
+  border: 1px solid #e7e5e1;
+  border-radius: 22px;
+  box-shadow: 0 3px 10px #2424240c;
+  margin: 36px auto;
+  max-width: 1180px;
+  overflow: hidden;
+}
+.student-form *, .student-form *::before, .student-form *::after { box-sizing: border-box; }
+.student-form h1, .student-form h2, .student-form p { margin-top: 0; }
+.student-form__header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 28px; background: #f7f6f4; border-bottom: 1px solid #e7e5e1; }
+.student-form__eyebrow { margin-bottom: 5px; color: #77736d; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.student-form__header h1 { margin-bottom: 0; font-size: clamp(1.35rem, 3vw, 1.8rem); }
+.student-form__live { display: flex; align-items: center; gap: 8px; color: #20864b; font-weight: 700; }
+.student-form__live span { width: 10px; height: 10px; background: #259653; border-radius: 50%; }
+.student-form__content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, .9fr); gap: 28px; padding: 28px; }
+.student-form__fields { display: grid; align-content: start; gap: 20px; }
+.student-form__field { display: grid; gap: 8px; }
+.student-form__field label { color: #55545a; font-weight: 650; }
+.student-form__field input, .student-form__field select, .student-form__field textarea { width: 100%; min-height: 48px; padding: 11px 14px; color: #292b30; background: #fff; border: 1px solid #d8d6d1; border-radius: 9px; font: inherit; outline: none; }
+.student-form__field textarea { min-height: 104px; resize: vertical; }
+.student-form__field input:focus, .student-form__field select:focus, .student-form__field textarea:focus { border-color: #2864e8; box-shadow: 0 0 0 3px #2864e826; }
+.student-form__field [aria-invalid="true"] { border-color: #c33434; }
+.student-form__error { margin: 0; color: #b42318; font-size: .9rem; }
+.student-form__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.student-form__button { min-height: 44px; padding: 9px 16px; border: 1px solid transparent; border-radius: 9px; font: inherit; font-weight: 700; cursor: pointer; }
+.student-form__button:focus-visible { outline: 3px solid #2864e866; outline-offset: 2px; }
+.student-form__button--primary { color: #fff; background: #2864e8; }
+.student-form__button--primary:hover { background: #1e50c4; }
+.student-form__button--secondary { color: #333; background: #fff; border-color: #d8d6d1; }
+.student-form__button--secondary:hover { background: #f5f4f1; }
+.student-form__side { display: grid; align-content: start; gap: 16px; }
+.student-form__state, .student-form__result { padding: 20px; background: #f7f6f4; border: 1px solid #e7e5e1; border-radius: 14px; }
+.student-form__state h2 { margin-bottom: 12px; color: #77736d; font-size: .9rem; letter-spacing: .07em; text-transform: uppercase; }
+.student-form__state pre { overflow-wrap: anywhere; margin: 0; color: #35446a; font: 500 .94rem/1.8 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; }
+.student-form__hint { margin: 0; color: #6a6870; line-height: 1.6; }
+.student-form__result { background: #f2f8f3; border-color: #d5e9d9; }
+.student-form__success { margin-bottom: 8px; color: #20864b; font-weight: 750; }
+.student-form__result h2 { margin-bottom: 14px; font-size: 1.15rem; }
+.student-form__data { display: grid; gap: 12px; margin: 0; }
+.student-form__data div { display: grid; gap: 3px; }
+.student-form__data dt { color: #66636a; font-size: .82rem; font-weight: 650; }
+.student-form__data dd { overflow-wrap: anywhere; margin: 0; line-height: 1.5; }
+
+@media (max-width: 760px) {
+  .student-form { margin: 12px; }
+  .student-form__header, .student-form__content { padding: 18px; }
+  .student-form__content { grid-template-columns: 1fr; gap: 24px; }
+}`, lang: "css", title: "StudentForm.css" },
+        { tip: "Data pendaftaran hanya tersimpan selama halaman ini terbuka. Memuat ulang halaman akan menghapus state. Gunakan data contoh ketika berlatih di kelas.", kind: "tip" },
+        { h: "5.11 Try It Yourself" },
+        { olist: ["Submit form kosong dan baca pesan error pada setiap field.", "Isi nama dengan dua karakter dan coba email `siswa@`. Perbaiki keduanya, lalu lengkapi pilihan dan motivasi.", "Amati panel state: setiap ketikan dan pilihan harus memperbarui field yang tepat tanpa menghapus field lain.", "Submit data valid. Cocokkan isi kartu hasil dengan isian form.", "Edit satu field, lalu tekan Reset. Periksa bahwa isian, error, dan hasil kembali kosong."] },
+        { p: "Sudah berjalan? Tambahkan penghitung karakter motivasi dan validasi minimal 10 karakter. Jelaskan kepada temanmu mengapa `[name]` memakai tanda kurung siku dan mengapa field lain membutuhkan `...currentForm`." },
+
         { recap: [
           "Controlled input: `value` dari state, `onChange` mengubah state.",
           "`event.target.value` berisi teks yang sedang diketik.",
           "`event.preventDefault()` mencegah halaman reload saat submit.",
           "Validasi dulu sebelum memproses data, dan tampilkan pesan error yang jelas.",
+          "Update satu field objek dengan menyalin state lama: `{ ...previous, [name]: value }`.",
+          "Pisahkan isian, error, dan hasil submit; reset ketiganya saat tombol Reset ditekan.",
+          "Simpan form di StudentForm.jsx dan gunakan class khusus pada StudentForm.css.",
         ] },
       ],
       practice: {
