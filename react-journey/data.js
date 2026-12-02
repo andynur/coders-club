@@ -1124,6 +1124,329 @@ export default TaskManager;`, lang: "javascript", title: "TaskManager.jsx", run:
         { analogy: "Seperti **wali kelas** yang memegang buku absen. Ketua kelas (TaskForm) melapor ke wali kelas kalau ada yang baru. Wali kelas mencatat, lalu memberi salinan daftar terbaru ke papan kelas (TaskList).", title: "Wali kelas pegang buku absen", icon: "👩‍🏫" },
         { viz: "liftState" },
 
+        { h: "6.4 Building TaskManager" },
+        { p: "Sekarang kita lengkapi contoh menjadi **Student Task Manager**: tambah, tampilkan, edit, tandai selesai, hapus, dan filter tugas. Lanjutkan proyek **hsi-react-app** yang sudah dipakai di kelas." },
+        { p: "Tambahkan `TaskManager.jsx` dan `TaskManager.css` di `src/components/`. Import `TaskManager` pada `App.jsx`, lalu panggil setelah `<StudentForm />`. Hero, sapaan, daftar siswa, dan form pendaftaran tetap ikut ditampilkan." },
+        { code: `src/
+├── components/
+│   ├── StudentList.jsx
+│   ├── StudentForm.jsx
+│   ├── TaskManager.jsx
+│   ├── TaskManager.css
+│   └── ...
+├── App.jsx
+├── App.css
+├── index.css
+└── main.jsx`, lang: "plaintext", title: "Struktur proyek kelas" },
+        { p: "Komponen anak ditulis dalam file yang sama agar mudah dipelajari bersama. `TaskManager` memiliki state daftar tugas dan filter. `TaskForm` mengirim judul melalui callback, `TaskFilters` mengirim pilihan filter, dan `TaskList` menerima daftar yang akan ditampilkan." },
+        { h: "6.5 Create & Read" },
+        { p: "`TaskForm` memiliki state input sendiri. Saat Submit ditekan, cegah reload dengan `preventDefault()`, periksa `title.trim()`, lalu panggil `onAddTask(cleanTitle)`. Input kosong atau hanya spasi harus menampilkan pesan error." },
+        { code: `function addTask(title) {
+  const newTask = {
+    id: crypto.randomUUID(),
+    title,
+    completed: false,
+  };
+  setTasks((previous) => [...previous, newTask]);
+}`, lang: "javascript", title: "Parent menambahkan tugas" },
+        { p: "Parent menambahkan objek baru dengan spread array. `TaskList` kemudian memakai `map()` untuk menampilkan setiap tugas. Gunakan `task.id` sebagai key agar React mengenali tugas yang sama ketika daftar berubah." },
+        { tip: "Buat ID satu kali ketika tugas ditambahkan, bukan setiap render. `crypto.randomUUID()` dapat dipakai pada localhost atau HTTPS.", kind: "key" },
+        { h: "6.6 Edit, Complete & Delete" },
+        { p: "`TaskItem` menyimpan `draftTitle` saat tombol Edit ditekan. Mengetik belum mengubah judul di parent. Simpan memeriksa judul, lalu memanggil `onEditTask(task.id, cleanTitle)`. Batal menutup editor tanpa menyimpan." },
+        { code: `function editTask(id, title) {
+  setTasks((previous) => previous.map((task) =>
+    task.id === id ? { ...task, title } : task,
+  ));
+}`, lang: "javascript", title: "Edit tugas berdasarkan ID" },
+        { p: "Checkbox memakai `checked` karena status selesai berupa boolean. Ketika diklik, callback mengirim ID ke parent dan `toggleTask` membalik nilai `completed`. Array baru dibuat dengan `map()` dan objek tugas yang berubah disalin dengan spread." },
+        { code: `<input
+  type="checkbox"
+  checked={task.completed}
+  onChange={() => onToggleTask(task.id)}
+/>`, lang: "javascript", title: "Controlled checkbox" },
+        { p: "Untuk menghapus, `onDeleteTask` mengirim ID ke parent. `filter()` menghasilkan array tanpa tugas yang dipilih. Jangan mengubah array state langsung dengan `splice()` atau `push()`." },
+        { h: "6.7 Filters, Counter & Empty State" },
+        { p: "Simpan pilihan filter di state: `all`, `active`, atau `completed`. Daftar yang terlihat dan jumlah tugas selesai cukup dihitung dari `tasks` setiap render; keduanya tidak perlu state tambahan." },
+        { code: `const visibleTasks = tasks.filter((task) => {
+  if (filter === "active") return !task.completed;
+  if (filter === "completed") return task.completed;
+  return true;
+});
+
+const completedCount = tasks.filter((task) => task.completed).length;`, lang: "javascript", title: "Hitung tampilan dari state utama" },
+        { p: "Filter tampilan tidak menghapus data dari state. Jika daftar hasil filter kosong, tampilkan empty state. Saat filter Selesai dipilih, tugas baru belum terlihat karena status awalnya belum selesai. Pilih Semua untuk melihatnya." },
+        { tip: "Mengganti filter dapat melepas komponen tugas yang keluar dari tampilan. Draft edit lokal pada tugas itu ikut hilang, sedangkan data yang sudah disimpan tetap ada di parent.", kind: "tip" },
+        { h: "6.8 Complete Example" },
+        { p: "Coba susun alurnya dahulu, lalu buka kode lengkap untuk membandingkan. Buat dua file komponen berikut dan tambahkan import serta pemanggilan pada `App.jsx` sesuai konteks proyek kelas. `main.jsx` tetap mengimpor `index.css` dan merender `App`." },
+        { peek: "Lihat kode lengkap src/components/TaskManager.jsx", code: `import { useState } from "react";
+import "./TaskManager.css";
+
+function TaskForm({ onAddTask }) {
+  const [title, setTitle] = useState("");
+  const [error, setError] = useState("");
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    const cleanTitle = title.trim();
+
+    if (!cleanTitle) {
+      setError("Judul tugas wajib diisi.");
+      return;
+    }
+
+    onAddTask(cleanTitle);
+    setTitle("");
+    setError("");
+  }
+
+  return (
+    <form className="task-manager__form" onSubmit={handleSubmit}>
+      <label htmlFor="new-task-title">Tugas baru</label>
+      <div className="task-manager__row">
+        <input id="new-task-title" value={title}
+          placeholder="mis. Latihan React"
+          onChange={(event) => {
+            setTitle(event.target.value);
+            setError("");
+          }}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? "new-task-error" : undefined} />
+        <button className="task-manager__primary" type="submit">Tambah</button>
+      </div>
+      {error && <p className="task-manager__error" id="new-task-error" role="alert">{error}</p>}
+    </form>
+  );
+}
+
+function TaskFilters({ filter, onFilterChange }) {
+  const options = [
+    { value: "all", label: "Semua" },
+    { value: "active", label: "Belum selesai" },
+    { value: "completed", label: "Selesai" },
+  ];
+
+  return (
+    <div className="task-manager__filters" role="group" aria-label="Filter tugas">
+      {options.map((option) => (
+        <button key={option.value} type="button"
+          aria-pressed={filter === option.value}
+          onClick={() => onFilterChange(option.value)}>
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function TaskItem({ task, onEditTask, onToggleTask, onDeleteTask }) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [draftTitle, setDraftTitle] = useState(task.title);
+  const [error, setError] = useState("");
+  const inputId = \`edit-task-\${task.id}\`;
+
+  function startEditing() {
+    setDraftTitle(task.title);
+    setError("");
+    setIsEditing(true);
+  }
+
+  function saveEditing(event) {
+    event.preventDefault();
+    const cleanTitle = draftTitle.trim();
+
+    if (!cleanTitle) {
+      setError("Judul tugas wajib diisi.");
+      return;
+    }
+
+    onEditTask(task.id, cleanTitle);
+    setIsEditing(false);
+  }
+
+  return (
+    <li className="task-manager__item">
+      {isEditing ? (
+        <form className="task-manager__edit" onSubmit={saveEditing}>
+          <label htmlFor={inputId}>Edit judul tugas</label>
+          <input id={inputId} value={draftTitle}
+            onChange={(event) => {
+              setDraftTitle(event.target.value);
+              setError("");
+            }}
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? \`\${inputId}-error\` : undefined} />
+          {error && <p className="task-manager__error" id={\`\${inputId}-error\`} role="alert">{error}</p>}
+          <div className="task-manager__actions">
+            <button className="task-manager__primary" type="submit">Simpan</button>
+            <button type="button" onClick={() => setIsEditing(false)}>Batal</button>
+          </div>
+        </form>
+      ) : (
+        <>
+          <label className="task-manager__task">
+            <input type="checkbox" checked={task.completed}
+              onChange={() => onToggleTask(task.id)} />
+            <span className={task.completed ? "task-manager__title--completed" : ""}>
+              {task.title}
+            </span>
+          </label>
+          <div className="task-manager__actions">
+            <button type="button" onClick={startEditing} aria-label={\`Edit tugas \${task.title}\`}>Edit</button>
+            <button className="task-manager__danger" type="button"
+              onClick={() => onDeleteTask(task.id)} aria-label={\`Hapus tugas \${task.title}\`}>Hapus</button>
+          </div>
+        </>
+      )}
+    </li>
+  );
+}
+
+function TaskList({ tasks, onEditTask, onToggleTask, onDeleteTask }) {
+  if (tasks.length === 0) {
+    return <p className="task-manager__empty">Belum ada tugas pada tampilan ini.</p>;
+  }
+
+  return (
+    <ul className="task-manager__list">
+      {tasks.map((task) => (
+        <TaskItem key={task.id} task={task} onEditTask={onEditTask}
+          onToggleTask={onToggleTask} onDeleteTask={onDeleteTask} />
+      ))}
+    </ul>
+  );
+}
+
+export default function TaskManager() {
+  const [tasks, setTasks] = useState([]);
+  const [filter, setFilter] = useState("all");
+
+  function addTask(title) {
+    const newTask = { id: crypto.randomUUID(), title, completed: false };
+    setTasks((previous) => [...previous, newTask]);
+  }
+
+  function editTask(id, title) {
+    setTasks((previous) => previous.map((task) =>
+      task.id === id ? { ...task, title } : task,
+    ));
+  }
+
+  function toggleTask(id) {
+    setTasks((previous) => previous.map((task) =>
+      task.id === id ? { ...task, completed: !task.completed } : task,
+    ));
+  }
+
+  function deleteTask(id) {
+    setTasks((previous) => previous.filter((task) => task.id !== id));
+  }
+
+  const visibleTasks = tasks.filter((task) => {
+    if (filter === "active") return !task.completed;
+    if (filter === "completed") return task.completed;
+    return true;
+  });
+  const completedCount = tasks.filter((task) => task.completed).length;
+
+  return (
+    <section className="task-manager" aria-labelledby="task-manager-title">
+      <header className="task-manager__header">
+        <h2 id="task-manager-title">Student Task Manager</h2>
+        <p>Catat tugasmu, kerjakan, lalu tandai selesai.</p>
+      </header>
+      <TaskForm onAddTask={addTask} />
+      <p className="task-manager__summary" role="status">
+        {completedCount} dari {tasks.length} tugas selesai.
+      </p>
+      <TaskFilters filter={filter} onFilterChange={setFilter} />
+      <TaskList tasks={visibleTasks} onEditTask={editTask}
+        onToggleTask={toggleTask} onDeleteTask={deleteTask} />
+    </section>
+  );
+}`, lang: "javascript", title: "src/components/TaskManager.jsx" },
+        { peek: "Lihat kode lengkap src/components/TaskManager.css", code: `.task-manager {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1080px;
+  min-width: 0;
+  margin: 12px 0;
+  padding: 24px;
+  color: #292b30;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  text-align: left;
+  color-scheme: light;
+}
+.task-manager *, .task-manager *::before, .task-manager *::after { box-sizing: border-box; }
+.task-manager__header h2 { margin: 0 0 8px; color: #111827; font-size: 1.4rem; letter-spacing: normal; }
+.task-manager__header p { margin: 0 0 20px; color: #6b7280; }
+.task-manager__form, .task-manager__edit { display: grid; gap: 8px; width: 100%; }
+.task-manager__row, .task-manager__actions, .task-manager__filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.task-manager input:not([type="checkbox"]) { min-width: 0; width: 100%; padding: 10px 12px; font: inherit; color: #292b30; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; }
+.task-manager__row input { flex: 1 1 180px; }
+.task-manager button { padding: 9px 14px; font: inherit; color: #374151; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; }
+.task-manager button:hover { background: #f3f4f6; }
+.task-manager button.task-manager__primary, .task-manager__filters button[aria-pressed="true"] { color: #fff; background: #2563eb; border-color: #2563eb; }
+.task-manager button.task-manager__primary:hover { background: #1d4ed8; }
+.task-manager button.task-manager__danger { color: #b42318; }
+.task-manager button:focus-visible, .task-manager input:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+.task-manager input[aria-invalid="true"] { border-color: #b42318; }
+.task-manager__error { margin: 0; color: #b42318; font-size: .9rem; }
+.task-manager__summary { margin: 16px 0; }
+.task-manager__list { display: grid; gap: 12px; padding: 0; margin: 16px 0 0; list-style: none; }
+.task-manager__item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; border: 1px solid #e5e7eb; border-radius: 10px; }
+.task-manager__task { display: flex; flex: 1 1 180px; align-items: center; gap: 10px; min-width: 0; }
+.task-manager__task input { width: 18px; height: 18px; flex-shrink: 0; }
+.task-manager__task span { overflow-wrap: anywhere; }
+.task-manager__title--completed { text-decoration: line-through; color: #6b7280; }
+.task-manager__empty { margin: 16px 0 0; padding: 16px; color: #6b7280; background: #f9fafb; border-radius: 8px; }
+@media (max-width: 600px) {
+  .task-manager { padding: 16px; }
+}`, lang: "css", title: "src/components/TaskManager.css" },
+        { peek: "Lihat kode lengkap src/App.jsx", code: `import heroImg from "./assets/hero.png";
+import viteLogo from "./assets/vite.svg";
+import hsiLogo from "./assets/hsi-logo.jpg";
+import StudentList from "./components/StudentList";
+import StudentForm from "./components/StudentForm";
+import TaskManager from "./components/TaskManager";
+import "./App.css";
+
+function App() {
+  return (
+    <>
+      <section id="center">
+        <div className="hero">
+          <img src={heroImg} className="base" width="170" height="179" alt="" />
+          <img src={hsiLogo} className="framework" alt="HSI BS logo" />
+          <img src={viteLogo} className="vite" alt="Vite logo" />
+        </div>
+        <div>
+          <h1>Assalamu'alaikum! 👋</h1>
+          <h2>Welcome to HSI-BS React Class</h2>
+          <p>My first React application.</p>
+        </div>
+        {/* call components */}
+        <StudentList />
+        <StudentForm />
+        <TaskManager />
+      </section>
+
+      <section id="spacer"></section>
+      <section id="spacer"></section>
+      <section id="spacer"></section>
+    </>
+  );
+}
+
+export default App;`, lang: "javascript", title: "src/App.jsx" },
+        { p: "Semua style menargetkan area `.task-manager`. Area ini memakai teks rata kiri, warna judul, dan `color-scheme: light` agar tetap terbaca di dalam layout serta tema bawaan proyek kelas." },
+        { tip: "Data hanya disimpan di state. Refresh halaman akan mengosongkan daftar; contoh ini belum memakai API atau penyimpanan permanen.", kind: "tip" },
+        { h: "6.9 Try It Yourself" },
+        { olist: ["Tambah dua tugas, lalu coba judul kosong atau hanya spasi. Pastikan input kosong ditolak.", "Edit satu judul dan Simpan. Edit lagi lalu Batal; judul tersimpan harus tetap sama.", "Centang satu tugas dan periksa counter. Lepaskan centang untuk membatalkannya.", "Pilih Semua, Belum selesai, dan Selesai. Kembali ke Semua untuk memastikan data tetap ada.", "Hapus satu tugas dan periksa tugas lain tetap ada. Hapus semua tugas untuk melihat empty state."] },
+        { p: "Diskusikan: mengapa checkbox memakai `checked`, mengapa draft edit berada di `TaskItem`, dan apa perbedaan `filter()` untuk tampilan dengan `filter()` di dalam setter state?" },
+        { p: "Sudah berhasil? Tambahkan prioritas Low, Medium, dan High, atau pisahkan komponen anak ke file masing-masing. Pertahankan alur props turun dan callback naik." },
+
         { recap: [
           "CRUD = Create, Read, Update, Delete.",
           "Jangan ubah array state secara langsung. Buat array baru: `[...tasks, baru]`, `map()`, `filter()`.",
