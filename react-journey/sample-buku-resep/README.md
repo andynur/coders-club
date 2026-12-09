@@ -27,11 +27,14 @@ Buka [demo lokal](http://localhost:5173) atau alamat yang ditampilkan Vite. Kole
 | Tambah, edit, atau hapus dengan konfirmasi | [ManageRecipes.jsx](src/pages/ManageRecipes.jsx), [RecipeForm.jsx](src/components/RecipeForm.jsx) |
 | Lihat asal state dan penyimpanan | [App.jsx](src/App.jsx), [useLocalStorage.js](src/hooks/useLocalStorage.js) |
 | Muat rekomendasi, tangani kegagalan, lalu coba lagi | [RecipeRecommendations.jsx](src/components/RecipeRecommendations.jsx) |
+| Ganti tema Dapur dan Atlassian dari navigasi. Pilihan tersimpan di browser | [Navbar.jsx](src/components/Navbar.jsx), [App.jsx](src/App.jsx) |
 | Lihat token warna, spasi, dan aturan layout responsif | [index.css](src/index.css) |
 
 Stack yang dipakai adalah React dan JavaScript/JSX, Vite, Tailwind CSS, React Router DOM, Chart.js, Lucide React, `fetch()`, dan `localStorage`. Lihat [DESIGN.md](DESIGN.md) untuk rancangan dan [AI-LOG.md](AI-LOG.md) untuk contoh prompt pengajaran.
 
-Tampilan memakai token lokal yang merujuk pada pola warna, spasi, tombol, dan label Atlassian. Rekomendasi menggunakan `GET https://dummyjson.com/recipes?limit=3`. Kamu tetap bisa mengelola resep saat rekomendasi gagal dimuat. [Atlassian Design Tokens](https://atlassian.design/foundations/tokens/design-tokens) · [DummyJSON Recipes](https://dummyjson.com/docs/recipes)
+Tema bawaan **Dapur** terinspirasi Material Design 3 dengan warna hangat dan tipografi buku masak. Pilih **Atlassian** dari menu tema untuk melihat tampilan biru versi awal. [Material Design 3 · Color roles](https://m3.material.io/styles/color/roles) · [Atlassian Design Tokens](https://atlassian.design/foundations/tokens/design-tokens)
+
+Rekomendasi menggunakan `GET https://dummyjson.com/recipes?limit=3`. Kamu tetap bisa mengelola resep saat rekomendasi gagal dimuat. [DummyJSON Recipes](https://dummyjson.com/docs/recipes)
 
 ## Alur demo
 

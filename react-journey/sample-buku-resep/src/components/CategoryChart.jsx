@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef } from 'react';
 
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
 
-export default function CategoryChart({ recipes }) {
+export default function CategoryChart({ recipes, theme }) {
   const canvasRef = useRef(null);
   const counts = useMemo(() => {
     const totals = {};
@@ -32,18 +32,23 @@ export default function CategoryChart({ recipes }) {
         }],
       },
       options: {
+        color: styles.getPropertyValue('--color-chart-label').trim(),
         indexAxis: 'y',
         maintainAspectRatio: false,
         animation: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? false : undefined,
         scales: {
-          x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#e6e8ec' } },
+          x: {
+            beginAtZero: true,
+            ticks: { precision: 0 },
+            grid: { color: styles.getPropertyValue('--color-chart-grid').trim() },
+          },
           y: { grid: { display: false }, border: { display: false } },
         },
       },
     });
 
     return () => chart.destroy();
-  }, [counts]);
+  }, [counts, theme]);
 
   return (
     <section className="panel dashboard-panel" aria-labelledby="chart-heading">

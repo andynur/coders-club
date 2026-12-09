@@ -147,7 +147,7 @@ Pilih satu referensi. Tulis tautannya di bagian **Sketsa tampilan**, lalu catat 
 - **GitHub Primer** cocok untuk daftar, tabel, dan formulir. Amati penempatan aksi dan label status. [GitHub Primer · Product UI](https://primer.style/product/)
 - **Google Material Design 3** cocok untuk katalog yang sering dibuka di ponsel. Lihat perbedaan tombol utama, tombol garis tepi, dan tombol teks. [Material Design 3 · Panduan tombol](https://m3.material.io/components/buttons/overview)
 
-**Contoh Buku Resep.** Rancangannya memakai fondasi Atlassian dan mengambil inspirasi resep dari DummyJSON. Bandingkan keputusan di `DESIGN.md` dengan tampilan dashboard. [Coba demo Buku Resep](https://andynur.github.io/coders-club/react-journey/sample-buku-resep/dist/) · [Buka DESIGN.md Buku Resep](./sample-buku-resep/DESIGN.md) · [Lihat screenshot Buku Resep](./sample-buku-resep/docs/dashboard.png)
+**Contoh Buku Resep.** Pilih tema **Dapur** atau **Atlassian** dari navigasi. Dapur memakai peran warna Material Design 3 dengan palet dan tipografi buku masak. Bandingkan bagaimana dua set token mengubah tombol, kartu, dan grafik pada dashboard yang sama. [Coba demo Buku Resep](https://andynur.github.io/coders-club/react-journey/sample-buku-resep/dist/) · [Buka DESIGN.md Buku Resep](./sample-buku-resep/DESIGN.md) · [Lihat screenshot Buku Resep](./sample-buku-resep/docs/dashboard.png)
 
 ### Template DESIGN.md
 

@@ -6,7 +6,7 @@ import EmptyState from '../components/EmptyState.jsx';
 import RecipeRecommendations from '../components/RecipeRecommendations.jsx';
 import StatCard from '../components/StatCard.jsx';
 
-export default function Dashboard({ recipes }) {
+export default function Dashboard({ recipes, theme }) {
   const favorites = recipes.filter((recipe) => recipe.favorite);
   const averageMinutes = recipes.length
     ? Math.round(recipes.reduce((sum, recipe) => sum + recipe.minutes, 0) / recipes.length)
@@ -32,7 +32,7 @@ export default function Dashboard({ recipes }) {
       </section>
 
       <div className="dashboard-grid">
-        <CategoryChart recipes={recipes} />
+        <CategoryChart recipes={recipes} theme={theme} />
         <section className="panel dashboard-panel" aria-labelledby="favorites-heading">
           <div className="section-heading">
             <h2 id="favorites-heading">Resep favorit</h2>

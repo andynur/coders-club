@@ -29,7 +29,8 @@ Alur demo: Dashboard → Tambah resep → Simpan → Buka detail → Tandai favo
 
 - Desktop: navigasi atas menyatukan akses ke koleksi, pengelolaan, dan aksi tambah resep. Beranda menampilkan hero, tiga kartu ringkasan, grafik, favorit, dan inspirasi memasak.
 - Ponsel: navigasi turun ke baris kedua. Kartu resep, grafik, daftar, dan form mengalir vertikal.
-- Terapkan [fondasi Atlassian Design System](https://atlassian.design/foundations) melalui token lokal di CSS. Gunakan teks navy, permukaan putih dan abu muda, tombol utama biru, lozenge kategori, dan outline fokus. Hero menggunakan ilustrasi fotografis nasi goreng yang dibuat dengan ImageGen.
+- **Dapur**, tema bawaan, memakai peran warna [Material Design 3](https://m3.material.io/styles/color/roles) dengan palet hijau zaitun dan krem, sudut lebih lembut, serta judul serif. Permukaan hangat mendampingi foto masakan dan membedakan tampilan koleksi pribadi dari dashboard kerja.
+- **Atlassian** mempertahankan teks navy, permukaan putih dan abu muda, dan tombol biru dari tampilan awal. Kedua tema menggunakan token CSS pada elemen yang sama, termasuk dialog dan grafik. Hero memakai ilustrasi fotografis nasi goreng yang dibuat dengan ImageGen. [Atlassian Design Foundations](https://atlassian.design/foundations)
 - Kondisi khusus: daftar kosong, pencarian tanpa hasil, validasi di tiap kolom, detail tidak ditemukan, dan loading/error rekomendasi. Dialog hapus memakai elemen `dialog` bawaan. Pengguna dapat memulihkan hasil pencarian dengan reset filter dan mengulangi permintaan rekomendasi saat gagal.
 
 ## Model data
@@ -42,15 +43,17 @@ Key penyimpanan `buku-resep.collection.v1`. Koleksi diawali enam item fiktif. Da
 
 | Komponen | Tanggung jawab | Props / callback |
 |---|---|---|
-| `Navbar` | Navigasi dengan penanda rute aktif | React Router menyediakan lokasi aktif |
+| `Navbar` | Navigasi dengan penanda rute aktif dan pemilih tema | `theme`, `onThemeChange` |
 | `RecipeCard` | Ringkasan satu resep koleksi | `recipe`, `onToggleFavorite` |
 | `RecipeForm` | Kelola draft dan validasi field | `recipe`, `onSave`, `onCancel` |
 | `RecipeFilters` | Pencarian, kategori, dan filter favorit | Nilai input dan callback perubahan |
 | `StatCard` | Tampilkan satu angka ringkasan | `label`, `value`, `unit`, `icon`, `tone` |
-| `CategoryChart` | Tampilkan jumlah resep per kategori | `recipes` |
+| `CategoryChart` | Tampilkan jumlah resep per kategori dalam palet aktif | `recipes`, `theme` |
 | `RecipeRecommendations` | Ambil dan tampilkan inspirasi API | State fetch dalam komponen |
 
 `App` memegang koleksi lewat `useLocalStorage`. Form terkontrol memanggil `onSave`; `App` menambah atau mengganti item secara immutable. Halaman lain mendapat koleksi yang sama lewat props. Kartu, favorit, total, rata-rata waktu, dan grafik dihitung dari koleksi pada render. Navigasi berbasis hash mendukung buka langsung dan refresh di hosting statis.
+
+Pilihan tema disimpan di `buku-resep.theme`. `App` mengatur atribut `data-theme` pada dokumen, lalu CSS menyediakan token sesuai tema. Grafik membaca token CSS lagi saat tema berubah. Jika penyimpanan browser diblokir, pemilih tetap bekerja selama aplikasi terbuka.
 
 ## Kriteria selesai
 

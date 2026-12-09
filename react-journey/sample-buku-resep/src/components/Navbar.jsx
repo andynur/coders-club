@@ -1,4 +1,4 @@
-import { BookOpen, BookOpenText, House, Info, ListChecks, Plus } from 'lucide-react';
+import { BookOpen, BookOpenText, House, Info, ListChecks, Palette, Plus } from 'lucide-react';
 import { Link, NavLink } from 'react-router-dom';
 
 const navigation = [
@@ -8,7 +8,7 @@ const navigation = [
   { to: '/about', label: 'Tentang', Icon: Info },
 ];
 
-export default function Navbar() {
+export default function Navbar({ theme, onThemeChange }) {
   return (
     <header className="topbar">
       <div className="topbar-inner">
@@ -24,9 +24,20 @@ export default function Navbar() {
             </NavLink>
           ))}
         </nav>
-        <Link to="/manage?new=1" className="button button-primary topbar-action">
-          <Plus size={18} aria-hidden="true" /> Tambah resep
-        </Link>
+        <div className="topbar-actions">
+          <label className="theme-picker">
+            <span className="sr-only">Tema tampilan</span>
+            <Palette size={16} aria-hidden="true" />
+            <select value={theme} onChange={(event) => onThemeChange(event.target.value)}>
+              <option value="dapur">Dapur</option>
+              <option value="atlassian">Atlassian</option>
+            </select>
+          </label>
+          <Link to="/manage?new=1" className="button button-primary topbar-action">
+            <Plus size={18} aria-hidden="true" />
+            <span>Tambah resep</span>
+          </Link>
+        </div>
       </div>
     </header>
   );

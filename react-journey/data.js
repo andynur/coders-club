@@ -2679,7 +2679,7 @@ export default App;`, title: "src/App.jsx" },
       { links: [["GitHub Primer · Product UI", "https://primer.style/product/"]] },
       { p: "**Google Material Design 3** cocok untuk katalog yang sering dibuka di ponsel. Lihat perbedaan tombol utama, tombol garis tepi, dan tombol teks." },
       { links: [["Material Design 3 · Panduan tombol", "https://m3.material.io/components/buttons/overview"]] },
-      { p: "**Contoh Buku Resep.** Rancangannya memakai fondasi Atlassian dan mengambil inspirasi resep dari DummyJSON. Bandingkan keputusan di `DESIGN.md` dengan tampilan dashboard." },
+      { p: "**Contoh Buku Resep.** Pilih tema **Dapur** atau **Atlassian** dari navigasi. Dapur memakai peran warna Material Design 3 dengan palet dan tipografi buku masak. Bandingkan bagaimana dua set token mengubah tombol, kartu, dan grafik pada dashboard yang sama." },
       { links: [["Coba demo Buku Resep", "./sample-buku-resep/dist/"], ["Buka DESIGN.md Buku Resep", "./sample-buku-resep/DESIGN.md"], ["Lihat screenshot Buku Resep", "./sample-buku-resep/docs/dashboard.png"]] },
       { subheading: "Template DESIGN.md" },
       { code: `# DESIGN — [Nama aplikasi]
