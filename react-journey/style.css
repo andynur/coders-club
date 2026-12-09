@@ -283,6 +283,11 @@ svg.lucide { width: 1.05em; height: 1.05em; stroke-width: 2; flex-shrink: 0; }
 .compare .code { margin-top: .4rem; }
 .compare-label { font-size: .82rem; font-weight: 600; color: var(--text); }
 
+.reference-figure { margin: .8rem 0 1.4rem; border: 1px solid var(--border); border-radius: var(--r); background: var(--bg-soft); }
+.reference-figure a { display: block; border-radius: var(--r) var(--r) 0 0; }
+.reference-figure img { display: block; width: 100%; height: auto; border-radius: inherit; }
+.reference-figure figcaption { padding: .55rem .8rem; border-top: 1px solid var(--border); color: var(--text-2); font-size: .82rem; }
+
 /* tables */
 .tbl { overflow-x: auto; margin: 1rem 0 1.3rem; }
 table { width: 100%; border-collapse: collapse; font-size: .9rem; }

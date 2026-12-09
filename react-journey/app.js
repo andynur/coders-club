@@ -240,6 +240,15 @@
         const external = url.startsWith("https://");
         return `<a href="${esc(url)}"${external ? ' target="_blank" rel="noopener"' : ""}>${esc(label)}</a>`;
       }).join(" · ")}</p>`;
+      if (b.figure) {
+        const { src, alt, width, height, caption } = b.figure;
+        return `<figure class="reference-figure">
+          <a href="${esc(src)}" aria-label="${esc(`Buka gambar ukuran penuh. ${alt}`)}">
+            <img src="${esc(src)}" alt="${esc(alt)}" width="${esc(width)}" height="${esc(height)}" loading="lazy" decoding="async">
+          </a>
+          <figcaption>${fmt(caption)}</figcaption>
+        </figure>`;
+      }
       if (b.rule) return `<div class="rule">${fmt(b.rule)}</div>`;
       if (b.list) return `<ul class="${b.cols ? "cols" : ""}">${b.list.map((x) => `<li>${fmt(x)}</li>`).join("")}</ul>`;
       if (b.olist) return `<ol>${b.olist.map((x) => `<li>${fmt(x)}</li>`).join("")}</ol>`;

@@ -2587,16 +2587,23 @@ export default App;`, title: "src/App.jsx" },
       { p: "Kamu boleh memilih ide lain selama syarat wajibnya bisa diterapkan. Pilih **satu fitur unik** yang membantu pengguna. Setelah fitur wajib lolos uji, kamu bisa menambah fitur lain." },
 
       { h: "2. Lihat contoh portofolio React" },
-      { p: "Buka salah satu demo, coba alurnya, lalu catat di `DESIGN.md` bagian yang ingin kamu adaptasi untuk proyekmu." },
+      { p: "Pilih contoh yang paling mirip dengan kebutuhan proyekmu. Coba satu alur di demo, lalu catat di `DESIGN.md` pola yang ingin kamu adaptasi dan alasan memilihnya." },
+      { subheading: "Buku Resep · Contoh tugas akhir" },
+      { p: "Coba tambah resep, tandai sebagai favorit, lalu refresh. Amati bagaimana koleksi lokal, grafik, dan inspirasi dari API tampil dalam satu aplikasi." },
+      { links: [["Demo Buku Resep", "./sample-buku-resep/dist/"], ["Kode sumber Buku Resep", "https://github.com/andynur/coders-club/tree/main/react-journey/sample-buku-resep"]] },
+      { figure: { src: "./assets/referensi-tugas-akhir/buku-resep.webp", width: 1140, height: 1058, alt: "Beranda Buku Resep dengan foto masakan, tiga statistik, grafik kategori dan kartu inspirasi", caption: "Buku Resep · Contoh proyek React Journey." } },
       { subheading: "TodoMVC · Task Manager" },
       { p: "Coba tambah tugas, klik dua kali untuk mengedit, lalu pindah antara **All**, **Active**, dan **Completed**. Perhatikan cara jumlah tugas tersisa berubah saat tugas ditandai selesai." },
-      { links: [["Demo TodoMVC React", "https://todomvc.com/examples/react/dist/"]] },
+      { links: [["Demo TodoMVC React", "https://todomvc.com/examples/react/dist/"], ["Kode sumber TodoMVC", "https://github.com/tastejs/todomvc/tree/master/examples/react"]] },
+      { figure: { src: "./assets/referensi-tugas-akhir/todomvc-react.webp", width: 650, height: 525, alt: "Daftar tugas TodoMVC dengan satu tugas selesai dan filter berdasarkan status", caption: "Cuplikan TodoMVC React oleh tim TodoMVC dengan data fiktif." } },
       { subheading: "Library App · Digital Library" },
       { p: "Amati alur pencarian buku dari Open Library, cara menyimpan favorit, dan penanda buku yang sudah dibaca. Untuk proyekmu, buat alur serupa dengan `useState` dan `localStorage` sesuai stack kelas." },
       { links: [["Demo Library App", "https://library-app-gr4r.vercel.app/"], ["Repo Library App", "https://github.com/Eslamalelwany/Library-App"]] },
+      { figure: { src: "./assets/referensi-tugas-akhir/library-app.webp", width: 1140, height: 760, alt: "Katalog Library App dengan pencarian dan kartu buku yang memiliki aksi favorit", caption: "Cuplikan Library App oleh Eslamalelwany." } },
       { subheading: "Mosaic · Dashboard" },
       { p: "Perhatikan cara kartu statistik, grafik, dan tabel ditata. Buka di layar sempit dan lihat urutannya. Ambil pola yang cocok untuk dashboardmu, misalnya tiga kartu ringkasan di atas grafik." },
       { links: [["Demo Mosaic", "https://mosaic.cruip.com/"], ["Repo Mosaic", "https://github.com/cruip/tailwind-dashboard-template"]] },
+      { figure: { src: "./assets/referensi-tugas-akhir/mosaic-dashboard.webp", width: 1140, height: 760, alt: "Dashboard Mosaic dengan kartu metrik penjualan dan beberapa grafik", caption: "Cuplikan Mosaic oleh Cruip." } },
 
       { h: "3. Tech Stack" },
       { table: { head: ["Status", "Cakupan"], rows: [
@@ -2753,6 +2760,31 @@ AI-LOG.md`, lang: "plaintext" },
         "**Minta perubahan terbatas.** Minta AI menyebutkan file yang akan diubah, menjelaskan aliran data, dan memberi langkah uji.",
         "**Jalankan, cek, dan catat.** Uji sendiri sebelum lanjut. Simpan checkpoint lewat commit setelah satu tahap stabil.",
       ] },
+      { subheading: "Setup AI agent dengan akses gratis" },
+      { p: "Harness adalah alat yang menghubungkan model dengan file proyek, editor, dan terminal. Untuk tugas ini, mulai dengan satu alat yang tersedia dan satu fitur yang bisa diuji." },
+      { p: "**Chat AI di browser.** Jika aksesmu hanya ke chat, tempel bagian yang relevan dari `DESIGN.md` dan file yang sedang dikerjakan. Minta perubahan per file, terapkan sendiri, lalu jalankan pengujian di terminal dan browser." },
+      { p: "**VS Code + GitHub Copilot Free.** Buka folder proyek React, ikuti setup Copilot, lalu masuk dengan akun GitHub. Mulai dari chat untuk meninjau rencana. Gunakan aksi edit jika tersedia pada akunmu, lalu baca diff sebelum menerima perubahan." },
+      { links: [["Setup Copilot di VS Code", "https://code.visualstudio.com/docs/setup/copilot"], ["Fitur dan batas paket Copilot", "https://docs.github.com/en/copilot/get-started/plans"]] },
+      { p: "**VS Code + Cline.** Jika ingin mencoba agent dengan mode rencana dan eksekusi, pasang Cline lalu ikuti panduan Free Models. Mulai dengan **Plan** dan pindah ke **Act** setelah rencananya sesuai. Periksa setiap permintaan perubahan file atau perintah terminal. Ketersediaan model dan kuota bisa berubah." },
+      { links: [["Memasang Cline", "https://docs.cline.bot/getting-started/installing-cline"], ["Panduan Cline Free Models", "https://docs.cline.bot/getting-started/free-models"]] },
+
+      { subheading: "Beri agent aturan proyek dan cara mengecek hasil" },
+      { p: "Buat `AGENTS.md` di folder proyek jika alatmu mendukungnya. Untuk chat tanpa akses file, tempel aturan di awal sesi saat perlu. Simpan rancangan produk di `DESIGN.md`, lalu gunakan aturan ini untuk membatasi cara kerja AI." },
+      { code: `# AGENTS.md
+
+- Baca DESIGN.md dan package.json. Gunakan stack dan versi yang ada.
+- Kerjakan satu fitur kecil. Usulkan rencana dan file yang perlu diubah,
+  lalu tunggu persetujuan sebelum mengedit.
+- Pertahankan data dan fitur yang sudah berfungsi. Minta izin sebelum
+  menambah paket atau mengubah konfigurasi.
+- Setelah edit, tunjukkan diff dan cara menguji alur normal serta kasus gagal.
+- Jalankan npm run build bila terminal tersedia. Catat hasil aktual dan
+  sebutkan pengujian browser yang masih perlu dilakukan.`, lang: "markdown", title: "Contoh AGENTS.md" },
+      { links: [["Panduan AGENTS.md", "https://agents.md/"], ["Instruksi proyek di VS Code", "https://code.visualstudio.com/docs/agents/reference/custom-instructions-reference"], ["Panduan context engineering", "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"]] },
+      { p: "**Cara memilih harness.** Coba tugas kecil yang sama di alat yang tersedia. Contoh, buat tombol reset yang mengosongkan kata kunci, mengembalikan filter kategori dan favorit, lalu menampilkan seluruh daftar. Beri file dan kriteria uji yang sama. Pilih yang menghasilkan diff paling mudah kamu pahami, mengikuti batas file, dan lulus uji di browser. Jika jawaban berulang kali meleset, persempit tugas dan sertakan error persis atau contoh input/hasil." },
+      { p: "**Cek hasil sendiri.** Baca perubahan dengan `git diff`, jalankan `npm run build`, lalu coba alur normal dan kasus gagal. Gunakan tab Network untuk memeriksa request dan React DevTools untuk melihat props serta state. Simpan checkpoint yang sudah lulus dan catat hasilnya di `AI-LOG.md`." },
+      { links: [["Chrome DevTools · Network", "https://developer.chrome.com/docs/devtools/network/"], ["React Developer Tools", "https://react.dev/learn/react-developer-tools"]] },
+      { p: "Saat kuota habis, simpan checkpoint kerja terakhir yang stabil. Catat file yang sedang dikerjakan, hasil uji, dan langkah berikutnya di `AI-LOG.md` supaya sesi baru bisa dimulai dengan konteks singkat." },
       { subheading: "Master Prompt" },
       { p: "Isi bagian dalam kurung siku. Tempel prompt berikut dan `DESIGN.md` ke asisten AI yang kamu pilih." },
       { code: `Bertindaklah sebagai tutor React untuk siswa pemula. Saya punya waktu

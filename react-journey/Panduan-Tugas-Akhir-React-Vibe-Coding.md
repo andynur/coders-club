@@ -25,13 +25,27 @@ Kamu boleh memilih ide lain selama syarat wajibnya bisa diterapkan. Pilih **satu
 
 ## 2. Lihat contoh portofolio React
 
-Buka salah satu demo, coba alurnya, lalu catat di `DESIGN.md` bagian yang ingin kamu adaptasi untuk proyekmu.
+Pilih contoh yang paling mirip dengan kebutuhan proyekmu. Coba satu alur di demo, lalu catat di `DESIGN.md` pola yang ingin kamu adaptasi dan alasan memilihnya.
+
+### Buku Resep · Contoh tugas akhir
+
+Coba tambah resep, tandai sebagai favorit, lalu refresh. Amati bagaimana koleksi lokal, grafik, dan inspirasi dari API tampil dalam satu aplikasi.
+
+[Demo Buku Resep](https://andynur.github.io/coders-club/react-journey/sample-buku-resep/dist/) · [Kode sumber Buku Resep](https://github.com/andynur/coders-club/tree/main/react-journey/sample-buku-resep)
+
+![Beranda Buku Resep dengan foto masakan, tiga statistik, grafik kategori dan kartu inspirasi](./assets/referensi-tugas-akhir/buku-resep.webp)
+
+Buku Resep · Contoh proyek React Journey.
 
 ### TodoMVC · Task Manager
 
 Coba tambah tugas, klik dua kali untuk mengedit, lalu pindah antara **All**, **Active**, dan **Completed**. Perhatikan cara jumlah tugas tersisa berubah saat tugas ditandai selesai.
 
-[Demo TodoMVC React](https://todomvc.com/examples/react/dist/)
+[Demo TodoMVC React](https://todomvc.com/examples/react/dist/) · [Kode sumber TodoMVC](https://github.com/tastejs/todomvc/tree/master/examples/react)
+
+![Daftar tugas TodoMVC dengan satu tugas selesai dan filter berdasarkan status](./assets/referensi-tugas-akhir/todomvc-react.webp)
+
+Cuplikan TodoMVC React oleh tim TodoMVC dengan data fiktif.
 
 ### Library App · Digital Library
 
@@ -39,11 +53,19 @@ Amati alur pencarian buku dari Open Library, cara menyimpan favorit, dan penanda
 
 [Demo Library App](https://library-app-gr4r.vercel.app/) · [Repo Library App](https://github.com/Eslamalelwany/Library-App)
 
+![Katalog Library App dengan pencarian dan kartu buku yang memiliki aksi favorit](./assets/referensi-tugas-akhir/library-app.webp)
+
+Cuplikan Library App oleh Eslamalelwany.
+
 ### Mosaic · Dashboard
 
 Perhatikan cara kartu statistik, grafik, dan tabel ditata. Buka di layar sempit dan lihat urutannya. Ambil pola yang cocok untuk dashboardmu, misalnya tiga kartu ringkasan di atas grafik.
 
 [Demo Mosaic](https://mosaic.cruip.com/) · [Repo Mosaic](https://github.com/cruip/tailwind-dashboard-template)
+
+![Dashboard Mosaic dengan kartu metrik penjualan dan beberapa grafik](./assets/referensi-tugas-akhir/mosaic-dashboard.webp)
+
+Cuplikan Mosaic oleh Cruip.
 
 ## 3. Tech Stack
 
@@ -214,6 +236,41 @@ Mulai dari satu fitur yang bisa kamu uji. Misalnya, buat edit buku sampai jalan 
 3. **Jelaskan hasil yang diharapkan.** Contoh, “Judul kosong ditolak. Judul valid mengubah item lama dengan ID yang sama.”
 4. **Minta perubahan terbatas.** Minta AI menyebutkan file yang akan diubah, menjelaskan aliran data, dan memberi langkah uji.
 5. **Jalankan, cek, dan catat.** Uji sendiri sebelum lanjut. Simpan checkpoint lewat commit setelah satu tahap stabil.
+
+### Setup AI agent dengan akses gratis
+
+Harness adalah alat yang menghubungkan model dengan file proyek, editor, dan terminal. Untuk tugas ini, mulai dengan satu alat yang tersedia dan satu fitur yang bisa diuji.
+
+**Chat AI di browser.** Jika aksesmu hanya ke chat, tempel bagian yang relevan dari `DESIGN.md` dan file yang sedang dikerjakan. Minta perubahan per file, terapkan sendiri, lalu jalankan pengujian di terminal dan browser.
+
+**VS Code + GitHub Copilot Free.** Buka folder proyek React, ikuti setup Copilot, lalu masuk dengan akun GitHub. Mulai dari chat untuk meninjau rencana. Gunakan aksi edit jika tersedia pada akunmu, lalu baca diff sebelum menerima perubahan. [Setup Copilot di VS Code](https://code.visualstudio.com/docs/setup/copilot) · [Fitur dan batas paket Copilot](https://docs.github.com/en/copilot/get-started/plans)
+
+**VS Code + Cline.** Jika ingin mencoba agent dengan mode rencana dan eksekusi, pasang Cline lalu ikuti panduan Free Models. Mulai dengan **Plan** dan pindah ke **Act** setelah rencananya sesuai. Periksa setiap permintaan perubahan file atau perintah terminal. Ketersediaan model dan kuota bisa berubah. [Memasang Cline](https://docs.cline.bot/getting-started/installing-cline) · [Panduan Cline Free Models](https://docs.cline.bot/getting-started/free-models)
+
+### Beri agent aturan proyek dan cara mengecek hasil
+
+Buat `AGENTS.md` di folder proyek jika alatmu mendukungnya. Untuk chat tanpa akses file, tempel aturan di awal sesi saat perlu. Simpan rancangan produk di `DESIGN.md`, lalu gunakan aturan ini untuk membatasi cara kerja AI.
+
+```markdown
+# AGENTS.md
+
+- Baca DESIGN.md dan package.json. Gunakan stack dan versi yang ada.
+- Kerjakan satu fitur kecil. Usulkan rencana dan file yang perlu diubah,
+  lalu tunggu persetujuan sebelum mengedit.
+- Pertahankan data dan fitur yang sudah berfungsi. Minta izin sebelum
+  menambah paket atau mengubah konfigurasi.
+- Setelah edit, tunjukkan diff dan cara menguji alur normal serta kasus gagal.
+- Jalankan npm run build bila terminal tersedia. Catat hasil aktual dan
+  sebutkan pengujian browser yang masih perlu dilakukan.
+```
+
+[Panduan AGENTS.md](https://agents.md/) · [Instruksi proyek di VS Code](https://code.visualstudio.com/docs/agents/reference/custom-instructions-reference) · [Panduan context engineering](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)
+
+**Cara memilih harness.** Coba tugas kecil yang sama di alat yang tersedia. Contoh, buat tombol reset yang mengosongkan kata kunci, mengembalikan filter kategori dan favorit, lalu menampilkan seluruh daftar. Beri file dan kriteria uji yang sama. Pilih yang menghasilkan diff paling mudah kamu pahami, mengikuti batas file, dan lulus uji di browser. Jika jawaban berulang kali meleset, persempit tugas dan sertakan error persis atau contoh input/hasil.
+
+**Cek hasil sendiri.** Baca perubahan dengan `git diff`, jalankan `npm run build`, lalu coba alur normal dan kasus gagal. Gunakan tab Network untuk memeriksa request dan React DevTools untuk melihat props serta state. Simpan checkpoint yang sudah lulus dan catat hasilnya di `AI-LOG.md`. [Chrome DevTools · Network](https://developer.chrome.com/docs/devtools/network/) · [React Developer Tools](https://react.dev/learn/react-developer-tools)
+
+Saat kuota habis, simpan checkpoint kerja terakhir yang stabil. Catat file yang sedang dikerjakan, hasil uji, dan langkah berikutnya di `AI-LOG.md` supaya sesi baru bisa dimulai dengan konteks singkat.
 
 ### Master Prompt
 
