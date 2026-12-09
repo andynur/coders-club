@@ -7,6 +7,8 @@
   const D = HANDBOOK;
   const CH = D.chapters;
   const TASKS = D.tasks || [];
+  const FINAL_PROJECT = D.finalProject;
+  const FINAL_PROJECT_ROUTE = "tugas-akhir";
 
   /* ---------- helpers ---------- */
   const $ = (s, r = document) => r.querySelector(s);
@@ -232,7 +234,12 @@
   function renderBlocks(blocks) {
     return blocks.map((b) => {
       if (b.h) return h2(b.h, slug(b.h));
+      if (b.subheading) return `<h3>${fmt(b.subheading)}</h3>`;
       if (b.p) return `<p>${fmt(b.p)}</p>`;
+      if (b.links) return `<p>${b.links.map(([label, url]) => {
+        const external = url.startsWith("https://");
+        return `<a href="${esc(url)}"${external ? ' target="_blank" rel="noopener"' : ""}>${esc(label)}</a>`;
+      }).join(" · ")}</p>`;
       if (b.rule) return `<div class="rule">${fmt(b.rule)}</div>`;
       if (b.list) return `<ul class="${b.cols ? "cols" : ""}">${b.list.map((x) => `<li>${fmt(x)}</li>`).join("")}</ul>`;
       if (b.olist) return `<ol>${b.olist.map((x) => `<li>${fmt(x)}</li>`).join("")}</ol>`;
@@ -608,6 +615,14 @@
     return { html };
   }
 
+  function pageFinalProject() {
+    return {
+      html: `
+        ${pageHead({ crumb: crumbs(["Beranda", ""], ["Build & Ship"], ["Tugas Akhir"]), icon: "trophy", gold: true, title: FINAL_PROJECT.title, lead: fmt(FINAL_PROJECT.lead) })}
+        ${renderBlocks(FINAL_PROJECT.blocks)}`,
+    };
+  }
+
   function finishCard(c) {
     const next = CH[c.num];
     const d = isDone(c.num);
@@ -953,6 +968,7 @@
       { id: chRoute(c), title: c.title, short: c.short, chapter: c, icon: c.icon, group: phaseOf(c).name, render: () => pageChapter(c) },
       ...TASKS.filter((t) => t.chapter === c.num).map((t) => ({ id: t.route, title: `${t.code} — ${t.title}`, short: `${t.code} · ${t.title}`, icon: t.icon, group: phaseOf(c).name, render: () => pageTask(t) })),
     ]),
+    { id: FINAL_PROJECT_ROUTE, title: FINAL_PROJECT.title, short: "Tugas Akhir · React Vibe Coding", icon: "trophy", group: "Build & Ship", render: pageFinalProject },
     { id: "referensi", title: "Quick Reference", icon: "book-marked", group: "Referensi", render: pageRef },
     { id: "kesalahan", title: "Common Mistakes", icon: "triangle-alert", group: "Referensi", render: pageMistakes },
     { id: "ai", title: "AI Learning Policy", icon: "bot", group: "Referensi", render: pageAI },
@@ -1110,13 +1126,15 @@
         INDEX.push({ route: chRoute(c), title: `${n} — ${c.short}`, sub: `Bab ${pad(c.num)}`, icon: "hash", target: t, text: plain((c.practice.items || []).join(" ") + " " + (c.challenge || []).join(" ")) });
       });
     });
-    TASKS.forEach((t) => {
+    function indexTaskBlocks(route, title, blocks) {
       let cur = null;
-      t.blocks.forEach((b) => {
-        if (b.h) { cur = { route: t.route, title: plain(b.h), sub: `${t.code} · ${t.title}`, icon: "hash", target: slug(b.h), text: "" }; INDEX.push(cur); }
-        else if (cur) cur.text += " " + plain(b.p || b.tip || b.analogy || (b.list || b.olist || b.recap || b.checklist || []).join(" ") || b.code || "");
+      blocks.forEach((b) => {
+        if (b.h) { cur = { route, title: plain(b.h), sub: title, icon: "hash", target: slug(b.h), text: "" }; INDEX.push(cur); }
+        else if (cur) cur.text += " " + plain(b.subheading || b.p || b.tip || b.analogy || (b.list || b.olist || b.recap || b.checklist || []).join(" ") || b.code || "");
       });
-    });
+    }
+    TASKS.forEach((t) => indexTaskBlocks(t.route, `${t.code} · ${t.title}`, t.blocks));
+    indexTaskBlocks(FINAL_PROJECT_ROUTE, FINAL_PROJECT.title, FINAL_PROJECT.blocks);
     D.quickRef.forEach(([ic, c, p]) => INDEX.push({ route: "referensi", title: c, sub: "Quick Reference · " + p, icon: ic, text: p }));
     D.mistakes.forEach((m) => INDEX.push({ route: "kesalahan", title: m.title, sub: "Common Mistakes", icon: "triangle-alert", target: slug(m.title), text: (m.bad || "") + (m.good || "") }));
   }
