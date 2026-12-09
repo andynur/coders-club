@@ -1,6 +1,7 @@
 import { Save } from 'lucide-react';
 import { useState } from 'react';
 import { recipeCategories } from '../data/recipes.js';
+import RecipePhoto, { isPhotoUrl } from './RecipePhoto.jsx';
 
 const emptyRecipe = { name: '', category: '', minutes: '', ingredients: '', instructions: '' };
 
@@ -12,6 +13,9 @@ function validateRecipe(draft) {
   if (!Number.isSafeInteger(minutes) || minutes < 1) errors.minutes = 'Masukkan jumlah menit berupa bilangan bulat, minimal 1.';
   if (!draft.ingredients.trim()) errors.ingredients = 'Tambahkan minimal satu bahan.';
   if (!draft.instructions.trim()) errors.instructions = 'Tambahkan minimal satu langkah.';
+  if (draft.imageUrl?.trim() && !isPhotoUrl(draft.imageUrl.trim())) {
+    errors.imageUrl = 'Masukkan URL foto yang dimulai dengan https://.';
+  }
   return errors;
 }
 
@@ -29,7 +33,17 @@ function Field({ name, label, help, error, children }) {
 export default function RecipeForm({ recipe, onSave, onCancel }) {
   const [draft, setDraft] = useState(recipe ?? emptyRecipe);
   const [submitted, setSubmitted] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState(recipe?.imageUrl ?? '');
+  const [photoUnavailable, setPhotoUnavailable] = useState(false);
+  const imageUrl = draft.imageUrl?.trim() ?? '';
   const errors = submitted ? validateRecipe(draft) : {};
+
+  function updatePhotoPreview() {
+    if (imageUrl !== previewUrl) {
+      setPhotoUnavailable(false);
+      setPreviewUrl(imageUrl);
+    }
+  }
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -64,6 +78,7 @@ export default function RecipeForm({ recipe, onSave, onCancel }) {
       minutes: Number(draft.minutes),
       ingredients: draft.ingredients.trim(),
       instructions: draft.instructions.trim(),
+      imageUrl,
     }, recipe?.id);
   }
 
@@ -85,6 +100,19 @@ export default function RecipeForm({ recipe, onSave, onCancel }) {
           </Field>
           <Field name="minutes" label="Durasi (menit)" error={errors.minutes}>
             <input {...fieldProps('minutes')} type="number" min="1" step="1" placeholder="Contoh: 25" />
+          </Field>
+        </div>
+        <div className="form-photo">
+          <RecipePhoto
+            key={previewUrl}
+            recipe={{ id: recipe?.id, imageUrl: previewUrl }}
+            className="recipe-thumbnail"
+            eager
+            onError={() => setPhotoUnavailable(true)}
+          />
+          <Field name="imageUrl" label="URL foto (opsional)" error={errors.imageUrl} help="Gunakan tautan HTTPS langsung ke gambar yang boleh kamu tampilkan.">
+            <input {...fieldProps('imageUrl', true)} onBlur={updatePhotoPreview} required={false} value={draft.imageUrl ?? ''} type="url" placeholder="https://…" />
+            {photoUnavailable && imageUrl === previewUrl && <small className="muted" role="status">Pratinjau foto belum bisa dimuat.</small>}
           </Field>
         </div>
         <Field name="ingredients" label="Bahan" error={errors.ingredients} help="Satu bahan per baris. Cantumkan takarannya jika ada.">

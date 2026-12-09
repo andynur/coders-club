@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import EmptyState from '../components/EmptyState.jsx';
 import RecipeForm from '../components/RecipeForm.jsx';
+import RecipePhoto from '../components/RecipePhoto.jsx';
 
 export default function ManageRecipes({ recipes, onSave, onRemove }) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -85,13 +86,16 @@ export default function ManageRecipes({ recipes, onSave, onRemove }) {
           <ul>
             {recipes.map((recipe) => (
               <li key={recipe.id} className="manage-row">
-                <div className="manage-name">
-                  <Link className="manage-link" to={`/explore/${recipe.id}`}>{recipe.name}</Link>
-                  <p className="recipe-meta">
-                    <span className="lozenge">{recipe.category}</span>
-                    {recipe.minutes} menit
-                    {recipe.favorite && <Heart size={15} aria-label="Favorit" className="favorite-mark" fill="currentColor" />}
-                  </p>
+                <div className="manage-recipe">
+                  <RecipePhoto recipe={recipe} className="recipe-thumbnail" />
+                  <div className="manage-name">
+                    <Link className="manage-link" to={`/explore/${recipe.id}`}>{recipe.name}</Link>
+                    <p className="recipe-meta">
+                      <span className="lozenge">{recipe.category}</span>
+                      {recipe.minutes} menit
+                      {recipe.favorite && <Heart size={15} aria-label="Favorit" className="favorite-mark" fill="currentColor" />}
+                    </p>
+                  </div>
                 </div>
                 <div className="action-row">
                   <Link className="button button-secondary" to={`?edit=${encodeURIComponent(recipe.id)}`} onClick={() => setNotice('')}>

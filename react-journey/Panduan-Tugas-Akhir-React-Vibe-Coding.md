@@ -33,9 +33,9 @@ Coba tambah resep, tandai sebagai favorit, lalu refresh. Amati bagaimana koleksi
 
 [Demo Buku Resep](https://andynur.github.io/coders-club/react-journey/sample-buku-resep/dist/) · [Kode sumber Buku Resep](https://github.com/andynur/coders-club/tree/main/react-journey/sample-buku-resep)
 
-![Beranda Buku Resep dengan foto masakan, tiga statistik, grafik kategori dan kartu inspirasi](./assets/referensi-tugas-akhir/buku-resep.webp)
+![Halaman Koleksi Buku Resep dengan kolom pencarian, filter kategori, dan enam kartu hidangan berfoto](./assets/referensi-tugas-akhir/buku-resep.webp)
 
-Buku Resep · Contoh proyek React Journey.
+Buku Resep · Foto membantu pengguna mengenali hidangan saat memindai koleksi.
 
 ### TodoMVC · Task Manager
 

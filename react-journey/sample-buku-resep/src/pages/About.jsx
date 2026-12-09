@@ -1,12 +1,17 @@
 import { ArrowRight, BookOpen, Heart, HardDrive } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import kitchenPhoto from '../assets/recipes/dapur.webp';
 
 export default function About() {
   return (
     <div className="page-stack">
-      <header className="page-heading">
-        <h1>Tentang Buku Resep</h1>
-        <p>Tempat untuk menyimpan resep yang kamu masak dan menemukan kembali masakan yang paling kamu sukai.</p>
+      <header className="panel about-hero">
+        <div className="page-heading">
+          <h1>Tentang Buku Resep</h1>
+          <p>Tempat untuk menyimpan resep yang kamu masak dan menemukan kembali masakan yang paling kamu sukai.</p>
+          <Link to="/explore" className="button button-primary">Buka koleksi <ArrowRight size={17} aria-hidden="true" /></Link>
+        </div>
+        <img src={kitchenPhoto} alt="" width="512" height="512" decoding="async" />
       </header>
       <div className="three-columns">
         <section className="panel about-card">
@@ -25,7 +30,6 @@ export default function About() {
           <p>Koleksi tersedia di browser ini. Menghapus data situs akan menghapus resep dan perubahan yang kamu simpan.</p>
         </section>
       </div>
-      <Link to="/explore" className="button button-primary">Buka koleksi <ArrowRight size={17} aria-hidden="true" /></Link>
     </div>
   );
 }

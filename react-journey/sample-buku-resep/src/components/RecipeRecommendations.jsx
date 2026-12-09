@@ -1,20 +1,14 @@
-import { ChevronDown, Clock3, CookingPot, RefreshCw, WifiOff } from 'lucide-react';
+import { ChevronDown, Clock3, RefreshCw, WifiOff } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import EmptyState from './EmptyState.jsx';
+import RecipePhoto from './RecipePhoto.jsx';
 
 const endpoint = 'https://dummyjson.com/recipes?limit=3';
 
 function RecommendationCard({ recipe }) {
-  const [photoUnavailable, setPhotoUnavailable] = useState(false);
-
   return (
     <article className="panel recommendation-card">
-      <div className="recommendation-media">
-        <CookingPot size={25} aria-hidden="true" />
-        {recipe.image && !photoUnavailable && (
-          <img src={recipe.image} alt="" width="460" height="270" loading="lazy" onError={() => setPhotoUnavailable(true)} />
-        )}
-      </div>
+      <RecipePhoto recipe={{ imageUrl: recipe.image }} className="recommendation-media" />
       <div className="recommendation-body">
         <div className="recipe-meta">
           <span className="lozenge">{recipe.cuisine}</span>

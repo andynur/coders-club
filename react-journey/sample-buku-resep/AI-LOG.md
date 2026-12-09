@@ -42,3 +42,7 @@ Gunakan tabel ini sebagai bahan latihan. Catat prompt dan hasil dari sesi siswa 
 Foto hero dibuat dengan alat ImageGen bawaan. Aset akhir ada di [nasi-goreng-hero.webp](src/assets/nasi-goreng-hero.webp).
 
 > Photorealistic editorial food photography for the hero banner of an Indonesian personal recipe organizer. Wide landscape composition. A large warm ivory handmade ceramic plate of nasi goreng kampung with a crisp-edged sunny-side-up egg, saturated red chili, cucumber slices and lime, on a dark slate-blue table. Top-down with slight angle. Place the plate slightly right of center in the right two-thirds, leave the left third empty dark navy table with naturally dark shadows to fade into a navy web background. A few subtle scallion pieces, no props crowding the plate. Soft directional daylight, rich but natural colors, high-end cookbook photography, appetizing, clear detail. No text, logos, borders or watermarks.
+
+## Foto koleksi
+
+ImageGen membuat lima foto hidangan contoh dan satu foto suasana dapur dalam satu lembar 3 × 2. Prompt menetapkan subjek tiap panel di tengah, pencahayaan alami, dan gaya fotografi buku masak. Panel diekspor ke WebP terpisah, bersama crop foto hero untuk sampul nasi goreng. [Aset foto koleksi](src/assets/recipes/)

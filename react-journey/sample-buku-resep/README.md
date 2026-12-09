@@ -23,8 +23,9 @@ Buka [demo lokal](http://localhost:5173) atau alamat yang ditampilkan Vite. Kole
 | Yang dicoba | Tempat membaca kode |
 |---|---|
 | Dashboard dengan total resep, jumlah favorit, rata-rata durasi, dan grafik kategori | [Dashboard.jsx](src/pages/Dashboard.jsx), [CategoryChart.jsx](src/components/CategoryChart.jsx) |
-| Cari nama, pilih kategori, saring favorit, lalu baca satu resep | [Explore.jsx](src/pages/Explore.jsx), [RecipeDetail.jsx](src/pages/RecipeDetail.jsx) |
+| Cari nama atau bahan, lalu buka detail dan centang bahan yang sudah siap | [Explore.jsx](src/pages/Explore.jsx), [RecipeDetail.jsx](src/pages/RecipeDetail.jsx) |
 | Tambah, edit, atau hapus dengan konfirmasi | [ManageRecipes.jsx](src/pages/ManageRecipes.jsx), [RecipeForm.jsx](src/components/RecipeForm.jsx) |
+| Coba pratinjau URL foto HTTPS dan tampilan saat foto gagal dimuat | [RecipeForm.jsx](src/components/RecipeForm.jsx), [RecipePhoto.jsx](src/components/RecipePhoto.jsx) |
 | Lihat asal state dan penyimpanan | [App.jsx](src/App.jsx), [useLocalStorage.js](src/hooks/useLocalStorage.js) |
 | Muat rekomendasi, tangani kegagalan, lalu coba lagi | [RecipeRecommendations.jsx](src/components/RecipeRecommendations.jsx) |
 | Ganti tema Dapur dan Atlassian dari navigasi. Pilihan tersimpan di browser | [Navbar.jsx](src/components/Navbar.jsx), [App.jsx](src/App.jsx) |

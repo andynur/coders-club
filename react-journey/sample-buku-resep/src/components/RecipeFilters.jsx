@@ -9,7 +9,7 @@ export default function RecipeFilters({
         <label htmlFor="recipe-search">Cari resep</label>
         <span className="search-field">
           <Search size={17} aria-hidden="true" />
-          <input id="recipe-search" type="search" value={query} placeholder="Contoh: nasi goreng" onChange={(event) => onQueryChange(event.target.value)} />
+          <input id="recipe-search" type="search" value={query} placeholder="Cari nama atau bahan…" onChange={(event) => onQueryChange(event.target.value)} />
         </span>
       </div>
       <div className="field">

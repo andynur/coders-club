@@ -13,7 +13,7 @@ export default function Explore({ recipes, onToggleFavorite }) {
   const categories = [...new Set(recipes.map((recipe) => recipe.category))].sort();
   const searchTerm = query.trim().toLowerCase();
   const visibleRecipes = recipes.filter((recipe) =>
-    recipe.name.toLowerCase().includes(searchTerm)
+    (recipe.name.toLowerCase().includes(searchTerm) || recipe.ingredients.toLowerCase().includes(searchTerm))
     && (!category || recipe.category === category)
     && (!favoritesOnly || recipe.favorite),
   );
@@ -30,7 +30,7 @@ export default function Explore({ recipes, onToggleFavorite }) {
 
   return (
     <div className="page-stack">
-      <header className="page-heading">
+      <header className="page-heading collection-heading">
         <h1>Koleksi resep</h1>
         <p>Temukan masakan yang ingin kamu buat dan tandai resep yang ingin kamu simpan sebagai favorit.</p>
       </header>
@@ -54,7 +54,7 @@ export default function Explore({ recipes, onToggleFavorite }) {
             )}
           </div>
           {visibleRecipes.length ? (
-            <div className="three-columns">
+            <div className="three-columns recipe-grid">
               {visibleRecipes.map((recipe) => (
                 <RecipeCard recipe={recipe} onToggleFavorite={onToggleFavorite} key={recipe.id} />
               ))}

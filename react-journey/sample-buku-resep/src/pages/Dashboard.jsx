@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import heroPhoto from '../assets/nasi-goreng-hero.webp';
 import CategoryChart from '../components/CategoryChart.jsx';
 import EmptyState from '../components/EmptyState.jsx';
+import RecipePhoto from '../components/RecipePhoto.jsx';
 import RecipeRecommendations from '../components/RecipeRecommendations.jsx';
 import StatCard from '../components/StatCard.jsx';
 
@@ -47,9 +48,7 @@ export default function Dashboard({ recipes, theme }) {
               {favorites.slice(0, 3).map((recipe) => (
                 <li key={recipe.id}>
                   <Link to={`/explore/${recipe.id}`} className="favorite-row">
-                    <span className="feature-icon tone-pink">
-                      <Heart size={16} fill="currentColor" aria-hidden="true" />
-                    </span>
+                    <RecipePhoto recipe={recipe} className="recipe-thumbnail" />
                     <span className="favorite-row-name">
                       <strong>{recipe.name}</strong>
                       <small>{recipe.category} · {recipe.minutes} menit</small>
